@@ -37,8 +37,8 @@
 <script src="./js/chatak-photo.js"></script>
 <script src="./js/chatak-import.js"></script>
 <script src="./js/akatsuki-client.js"></script>
-<script src="https://celeritas7.github.io/Akatsuki/js/akatsuki-broadcast.js"></script>
-<script src="https://celeritas7.github.io/Akatsuki/js/akatsuki-broadcast-panel.js?v=R074"></script>
+<script src="https://celeritas7.github.io/Akatsuki/js/akatsuki-broadcast.js?v=R085-SEC1"></script>
+<script src="https://celeritas7.github.io/Akatsuki/js/akatsuki-broadcast-panel.js?v=R085-SEC1"></script>
 <style>
   *{box-sizing:border-box;}
   body{margin:0;background:#F6F4F0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1C1A17;-webkit-font-smoothing:antialiased;}
@@ -2089,7 +2089,7 @@ class Component extends DCLogic {
   chartRef = React.createRef();
   cmpViewerRef = React.createRef();
 
-  buildStamp = '2026-10-18-shopmode';
+  buildStamp = '2026-11-30-sec1-reminders';
 
   yen(n) { return '¥' + Math.round(n).toLocaleString('en-US'); }
 
@@ -2155,6 +2155,7 @@ class Component extends DCLogic {
     window.removeEventListener('pointercancel', this.endDrag);
   };
   componentWillUnmount() {
+    this.stopReminderLifecycle();
     this.endDrag(); if (this._resendTimer) clearInterval(this._resendTimer); if (this._engineWait) clearInterval(this._engineWait);
     if (this._whereT) clearInterval(this._whereT);
     if (this._onBack) { document.removeEventListener('visibilitychange', this._onBack); window.removeEventListener('focus', this._onBack); }
@@ -2185,6 +2186,8 @@ class Component extends DCLogic {
   // fixtures and SAYS so; with config it loads the user's watchlist and hands
   // each product to the same analyse() the fixtures use.
   componentDidMount() {
+    this._reminderAssetReady=event=>{if(/\/akatsuki-broadcast\.js(?:[?#]|$)/.test(event.target?.src||''))this.startReminderFeed();};
+    document.addEventListener('load',this._reminderAssetReady,true);
      if (window.ChatakInstall) {
        this._installUnsub = window.ChatakInstall.subscribe((status) => {
          this.setState({ installStatus: status, ...(status.installed ? { installGuideOpen: false } : {}) });
@@ -2223,7 +2226,133 @@ class Component extends DCLogic {
     this.loadLive();
   }
 
+  // SEC1 — shared reminder lifetime. Native price/expense/compare calls keep
+  // their original client. Never hand that mutable client to reminder controls.
+  _reminderEpoch = 0;
+  _reminderLoad = 0;
+  _reminderAuthEvent = 0;
+  _reminderObserved = false;
+  _reminderOwner = null;
+  _reminderSession = null;
+  _reminderStopped = false;
+  _reminderBlocked = false;
+  _reminderSigningOut = false;
+  _reminderReloading = false;
+  _reminderWatching = false;
+  _reminderClient = null;
+  _reminderFeed = null;
+  _taskPanel = null;
+
+  reminderTicket() {
+    const owner=this._reminderOwner;
+    return !this._reminderStopped&&!this._reminderBlocked&&owner&&
+      this._reminderSession?.user?.id===owner ? {owner,epoch:this._reminderEpoch} : null;
+  }
+  reminderCurrent(ticket) {
+    return !!ticket&&!this._reminderStopped&&!this._reminderBlocked&&
+      ticket.owner===this._reminderOwner&&ticket.epoch===this._reminderEpoch&&
+      this._reminderSession?.user?.id===ticket.owner;
+  }
+  reminderReady(ticket) {
+    return this.reminderCurrent(ticket)&&!!this._reminderClient&&!!this._role&&
+      this._session?.user?.id===ticket.owner;
+  }
+  clearReminderScope() {
+    // Invalidate before cleanup so even detached callbacks cannot dispatch.
+    ++this._reminderEpoch;
+    const feed=this._reminderFeed,panel=this._taskPanel;
+    this._reminderClient=null;this._reminderFeed=null;this._taskPanel=null;
+    try{feed?.stop();}catch{/* already retired */}
+    try{panel?.unmount();}catch{/* already retired */}
+  }
+  reloadAfterAccountChange() { location.reload(); }
+  acceptReminderSession(session) {
+    if(this._reminderStopped)return;
+    const owner=session?.user?.id||null;
+    const changed=this._reminderObserved&&owner!==this._reminderOwner;
+    if(!this._reminderObserved||changed)this.clearReminderScope();
+    this._reminderObserved=true;this._reminderOwner=owner;this._reminderSession=owner?session:null;
+    if(!changed) {
+      // Refresh a token in the same epoch without replacing the feed/editor.
+      if(owner&&this._session?.user?.id===owner)this._session=session;
+      return;
+    }
+    ++this._reminderLoad;
+    // Explicit local sign-out already hides the app and owns its completion UI.
+    if(this._reminderSigningOut&&!owner)return;
+    this._reminderBlocked=true;this._session=null;this._role=null;this._live=null;this._d=null;
+    this.setState({live:{status:'signin'},reminderError:''});
+    // A real account replacement must not reuse native in-memory drafts or
+    // old watchlist/compare data. Reload outside the Supabase Auth callback.
+    if(!this._reminderReloading){
+      this._reminderReloading=true;
+      this._reminderReloadTimer=setTimeout(()=>{if(!this._reminderStopped)this.reloadAfterAccountChange();},0);
+    }
+  }
+  watchReminderAuth(api) {
+    if(this._reminderWatching||this._reminderStopped)return;
+    const {data}=api.db.auth.onAuthStateChange((_event,session)=>{
+      if(this._reminderStopped)return;
+      ++this._reminderAuthEvent;this.acceptReminderSession(session);
+    });
+    this._reminderWatching=true;this._reminderAuthSub=data?.subscription;
+  }
+  stopReminderLifecycle() {
+    this._reminderStopped=true;++this._reminderLoad;++this._reminderAuthEvent;
+    this.clearReminderScope();clearTimeout(this._reminderReloadTimer);
+    this._reminderSession=null;this._reminderOwner=null;
+    this._reminderAuthSub?.unsubscribe();this._reminderAuthSub=null;
+    if(this._reminderAssetReady)document.removeEventListener('load',this._reminderAssetReady,true);
+  }
+  admitReminderScope(ticket) {
+    if(!this.reminderCurrent(ticket)||!this._role)return;
+    if(!this._reminderClient){
+      try{
+        this._reminderClient=this._api.createReminderClient(async()=>{
+          if(!this.reminderCurrent(ticket)||!this._role)throw Error('Reminder account changed. Reopen after signing in.');
+          const token=this._reminderSession?.access_token;
+          if(typeof token!=='string'||!token)throw Error('Reminder session unavailable.');
+          return token;
+        });
+      }catch{
+        // Reminders are optional; do not break the native price tracker.
+        this._reminderClient=null;return;
+      }
+    }
+    this.startReminderFeed();
+  }
+  startReminderFeed() {
+    const ticket=this.reminderTicket();
+    if(!this.reminderReady(ticket)||this._reminderFeed||!window.AkatsukiBroadcast)return;
+    try{
+      this._reminderFeed=window.AkatsukiBroadcast(this._reminderClient,'chatak',{owner:ticket.owner,isCurrent:()=>this.reminderReady(ticket)});
+      this._reminderFeed.start();
+    }catch{
+      try{this._reminderFeed?.stop();}catch{}
+      this._reminderFeed=null;
+    }
+  }
+  reminderProductCurrent(ticket,product) {
+    return this.reminderReady(ticket)&&this.state.live?.status==='ready'&&product?.id!=null&&
+      !!this._live?.products.some(row=>row.dd?.id===product.id);
+  }
+  async openProductReminder(ticket,product) {
+    if(!this.reminderProductCurrent(ticket,product))return;
+    this.setState({reminderError:''});
+    try{
+      if(!window.AkatsukiBroadcastPanel)throw Error('Reminder editor did not load. Reopen the app online.');
+      if(!this._taskPanel)this._taskPanel=window.AkatsukiBroadcastPanel(this._reminderClient,{
+        app:'chatak',hideLauncher:true,isCurrent:()=>this.reminderReady(ticket)
+      }).mount();
+      await this._taskPanel.openTask({sourceTaskId:'product:'+product.id,title:('Check price: '+product.name).slice(0,120),
+        type:'check',category:'shopping',url:location.origin+location.pathname+'#home'});
+    }catch(error){if(this.reminderCurrent(ticket))this.setState({reminderError:String(error.message||error)});}
+  }
+
   async loadLive() {
+    if(this._reminderStopped||this._reminderBlocked)return;
+    const request=++this._reminderLoad;
+    const current=()=>!this._reminderStopped&&!this._reminderBlocked&&request===this._reminderLoad;
     // Hardcoded in js/chatak-config.js — the one file to edit to go live.
     const cfg = window.CHATAK_CONFIG || {};
     // chatak-config.js is gitignored, so the published copy has no credentials.
@@ -2240,25 +2369,35 @@ class Component extends DCLogic {
     // describe a fixture as if it were the user's own tracked product.
     this.setState({ live: { status: 'loading' }, url: '', urlFetched: false });
     try {
-      const api = await import('./js/chatak-api.js');
+      const api = await import('./js/chatak-api.js?v=sec1-reminders');
+      if(!current())return;
       this._api = api;
+      this.watchReminderAuth(api);
       if (api.hub) console.log('[ak] chatak build ' + this.buildStamp);
       // The watchlist is row-level-security locked to auth.uid(), so without a
       // session it reads as empty rather than as an error. Ask for the sign-in
       // instead of showing an empty watchlist the user cannot fill.
+      const before=this._reminderAuthEvent;
       const sess = await api.session();
-      if (!sess) { this.setState({ live: { status: 'signin' } }); return; }
-      this._session = sess;
-      // The allow-list row carries the role. No row means the trigger let them
-      // in but nobody granted access, so treat it as signed out.
-      this._role = await api.getRole();
-      if (!this._role) { await api.signOut(); this.setState({ live: { status: 'signin' }, authError: 'That account does not have access.' }); return; }
+      if(!current())return;
+      if(before===this._reminderAuthEvent)this.acceptReminderSession(sess);
+      if(!current())return;
+      const ticket=this.reminderTicket();
+      if(!ticket) { this._session=null;this._role=null;this.setState({ live: { status: 'signin' } }); return; }
+      this._session = this._reminderSession;
+      // An admission result for an old epoch must never start a new feed.
+      const role=await api.getRole();
+      if(!current()||!this.reminderCurrent(ticket))return;
+      this._role=role;
+      if(!role){await this.signOutLive('That account does not have access.');return;}
+      this.admitReminderScope(ticket);
       // Independent of the watchlist: an empty watchlist must not hide the matrix.
       this.loadMatrix();
       this.loadCompare();
       this.loadNotifier();
       this.pushRefresh();
       const [stores, watch] = await Promise.all([api.getStores(), api.getWatchlist()]);
+      if(!current()||!this.reminderCurrent(ticket))return;
       // Keep the store rows even with nothing tracked: build() cannot produce a
       // live dataset from zero products, so the chrome reads them from here
       // rather than falling back to the fixture store list.
@@ -2267,11 +2406,12 @@ class Component extends DCLogic {
       // An empty watchlist no longer redirects: the matrix is the landing screen.
       if (!watch.length) { this._live = { products: [], stores }; this.setState({ live: { status: 'empty' } }); return; }
       const hist = await Promise.all(watch.map((w) => api.getHistory(w.id, days)));
+      if(!current()||!this.reminderCurrent(ticket))return;
       this._live = { products: watch.map((w, i) => this.adapt(w, hist[i], stores)).filter(Boolean), stores };
       this._d = null;
       this.setState({ live: { status: 'ready', count: this._live.products.length }, productId: this._live.products[0]?.dd.id ?? null });
     } catch (e) {
-      this.setState({ live: { status: 'error', message: String(e.message || e) } });
+      if(current()){this.clearReminderScope();this.setState({ live: { status: 'error', message: String(e.message || e) } });}
     }
   }
 
@@ -2577,13 +2717,21 @@ class Component extends DCLogic {
     }
   }
 
-  async signOutLive() {
-    try { await this._api.signOut(); } catch (e) {}
+  async signOutLive(reason=null) {
+    if(this._reminderSigningOut||this._reminderStopped)return;
+    this._reminderSigningOut=true;this._reminderBlocked=true;++this._reminderLoad;++this._reminderAuthEvent;
+    this.clearReminderScope();
     this._live = null; this._d = null; this._session = null; this._role = null;
     // The address stays prefilled — signing out is not a request to forget who you are.
     let last = '';
     try { last = localStorage.getItem('chatak.lastEmail') || ''; } catch (e) {}
-    this.setState({ live: { status: 'signin' }, authSent: false, authEmail: last, signOutAsking: false, screen: 'matrix', mx: null, mxOpen: null, mxDraft: {} });
+    this.setState({ live: { status: 'signin' }, authSent: false, authEmail: last, authError:reason, reminderError:'', signOutAsking: false, screen: 'matrix', mx: null, mxOpen: null, mxDraft: {} });
+    try {
+      const result=await this._api.signOut();
+      if(result?.error)throw result.error;
+    } catch {
+      if(!this._reminderStopped&&!this._reminderReloading)this.setState({authError:'Sign-out could not be confirmed. Reminders are closed. Reload to verify your session.'});
+    } finally {this._reminderSigningOut=false;}
   }
 
   async addLive(url, itemCode) {
@@ -5284,19 +5432,13 @@ class Component extends DCLogic {
     // quoting fixture stores, the fixture clock and fixture alert counts — even
     // while signing in, loading or erroring.
     const isLiveData = L.status !== 'sample';
+    const reminderTicket=this.reminderTicket();
 
     return {
       nav, dataStrip, isEmptyLive, isSignIn, isAuthDown, perms, install,
-      canRemindProduct: L.status==='ready' && !!this._session,
+      canRemindProduct: L.status==='ready' && this.reminderProductCurrent(reminderTicket,p),
       reminderError: S.reminderError || '',
-      remindProduct: async () => {
-        this.setState({reminderError:''});
-        try {
-          if(!window.AkatsukiBroadcastPanel)throw new Error('Reminder editor did not load. Reopen the app online.');
-          if(!this._taskPanel)this._taskPanel=window.AkatsukiBroadcastPanel(this._api.db,{app:'chatak',hideLauncher:true}).mount();
-          await this._taskPanel.openTask({sourceTaskId:'product:'+p.id,title:('Check price: '+p.name).slice(0,120),type:'check',category:'shopping',url:location.origin+location.pathname+'#home'});
-        }catch(e){this.setState({reminderError:String(e.message||e)});}
-      },
+      remindProduct: ()=>this.openProductReminder(reminderTicket,p),
       mx: mxv.vm, isMatrix: screen === 'matrix' && !isSignIn && !isAuthDown,
       cmp: this.compareVals(S), isCompare: screen === 'compare' && !isSignIn && !isAuthDown,
       showApp: !isSignIn && !isAuthDown,

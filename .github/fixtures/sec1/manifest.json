@@ -1,0 +1,18 @@
+{
+  "repository": "Celeritas7/Akatsuki",
+  "commit": "5de523c69602b065eb8d6616ab4704d3c1859034",
+  "files": [
+    {
+      "source": "js/akatsuki-broadcast.js",
+      "path": "akatsuki-broadcast.js",
+      "gitBlobSha": "b0c16824bb244f49d783483addf178255920d6a5",
+      "bytes": 14612
+    },
+    {
+      "source": "js/akatsuki-broadcast-panel.js",
+      "path": "akatsuki-broadcast-panel.js",
+      "gitBlobSha": "0ed412c773c94cca917604a4a403651be08710d5",
+      "bytes": 45754
+    }
+  ]
+}

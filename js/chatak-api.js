@@ -19,8 +19,17 @@ export const db = isConfigured()
 // js/akatsuki-client.js is a classic script loaded by index.html before this module.
 export const hub = db && typeof window !== 'undefined' && window.Akatsuki ? window.Akatsuki(db, 'chatak') : null;
 if (typeof window !== 'undefined' && db) window.chatak = { supabase: db, hub };
-// Akatsuki broadcast overlay (index.html loads js/akatsuki-broadcast.js before this module).
-if (typeof window !== 'undefined' && db && window.AkatsukiBroadcast) window.AkatsukiBroadcast(db, 'chatak').start();
+// SEC1: reminder transport is bound to an admitted account epoch by the UI.
+// accessToken mode uses the same project/session token without owning an Auth
+// session. The callback must throw when its scope is retired; never substitute
+// the publishable key or the mutable native client's next account.
+export function createReminderClient(accessToken) {
+  if (!isConfigured() || typeof accessToken !== 'function') throw Error('Reminder session unavailable.');
+  return createClient(CHATAK_CONFIG.url, CHATAK_CONFIG.anonKey, {
+    accessToken, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { 'x-akatsuki-app': 'chatak' } }
+  });
+}
 
 // ── auth ──
 // Both paths are gated server-side by the allow-list trigger on
