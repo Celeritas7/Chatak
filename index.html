@@ -119,7 +119,7 @@
       <img src="./icons/icon-192.png?v=bird-20261110" alt="" width="30" height="30" style="width:30px;height:30px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
       <div style="display:flex;flex-direction:column;">
         <span style="font-size:15px;font-weight:800;letter-spacing:-0.01em;">Chatak</span>
-        <span style="font-size:10px;color:#6F6A62;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">चातक · cātaka</span>
+        <span style="font-size:12px;color:#6F6A62;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">चातक · cātaka</span>
       </div>
     </div>
 
@@ -128,7 +128,7 @@
         <button onClick="{{ item.go }}" style="{{ item.style }}">
           <span>{{ item.label }}</span>
           <sc-if value="{{ item.badge }}">
-            <span style="min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#FBE7E4;color:#A5322A;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ item.badge }}</span>
+            <span style="min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#FBE7E4;color:#A5322A;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;">{{ item.badge }}</span>
           </sc-if>
         </button>
       </sc-for>
@@ -142,10 +142,10 @@
 
     <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:#F3F7F5;border:1px solid #E1EDE8;">
       <div style="font-size:12px;font-weight:700;color:#14684E;">{{ statusTitle }}</div>
-      <div style="font-size:11px;line-height:1.5;color:#5E6B66;">{{ statusLine }} Reference prices are recorded daily so retailers can't rewrite history.</div>
+      <div style="font-size:12px;line-height:1.5;color:#5E6B66;">{{ statusLine }} Reference prices are recorded daily so retailers can't rewrite history.</div>
       <div style="display:flex;align-items:baseline;gap:8px;">
-        <button onClick="{{ goOnboarding }}" style="padding:0;border:0;background:none;color:#0F6B4F;font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">How it works</button>
-        <span style="font-size:10px;color:#5E6B66;font-family:'IBM Plex Mono',monospace;">{{ buildStamp }}</span>
+        <button onClick="{{ goOnboarding }}" style="padding:0;border:0;background:none;color:#0F6B4F;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">How it works</button>
+        <span style="font-size:12px;color:#5E6B66;font-family:'IBM Plex Mono',monospace;">{{ buildStamp }}</span>
       </div>
     </div>
   </aside>
@@ -156,9 +156,23 @@
     <sc-if value="{{ showApp }}" hint-placeholder-val="{{ true }}">
     <header class="ck-header" style="display:flex;align-items:center;gap:16px;padding:18px 32px;border-bottom:1px solid #EAE5DD;background:rgba(246,244,240,0.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;">
       <button class="ck-mobile-only ck-mlogo" onClick="{{ goOnboarding }}" title="How it works" aria-label="Chatak — how it works"><img src="./icons/icon-192.png?v=bird-20261110" alt="" width="30" height="30" style="border-radius:8px;object-fit:cover;" /></button>
-      <div style="flex:1;max-width:440px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#fff;border:1px solid #EAE5DD;">
+      <div style="position:relative;flex:1;max-width:440px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#fff;border:1px solid #EAE5DD;">
         <span style="color:#6F6A62;font-size:13px;">⌕</span>
-        <input value="{{ headerQuery }}" onChange="{{ onHeaderQuery }}" onKeyDown="{{ onHeaderKey }}" placeholder="Search a product, paste a store URL…" style="flex:1;border:0;outline:0;font-size:13px;background:transparent;color:#1C1A17;" />
+        <input value="{{ headerQuery }}" onChange="{{ onHeaderQuery }}" onKeyDown="{{ onHeaderKey }}" placeholder="Search your items and shops, or paste a store link" aria-label="Search your items and shops, or paste a store link" style="flex:1;min-width:0;border:0;outline:0;font-size:13px;background:transparent;color:#1C1A17;" />
+        <sc-if value="{{ headerSearch }}">
+          <button onClick="{{ headerSearch.clear }}" aria-label="Clear the search" style="flex-shrink:0;width:28px;height:28px;border-radius:8px;border:0;background:#F1EDE6;color:#57524B;font-size:15px;line-height:1;cursor:pointer;">×</button>
+          <div role="listbox" aria-label="Search results" style="position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:25;max-height:min(420px,70vh);overflow-y:auto;background:#fff;border:1px solid #EAE5DD;border-radius:14px;box-shadow:0 12px 32px rgba(28,26,23,0.14);padding:6px;">
+            <sc-if value="{{ headerSearch.none }}">
+              <div style="padding:10px 12px;font-size:13px;color:#6F6A62;">{{ headerSearch.none }}</div>
+            </sc-if>
+            <sc-for list="{{ headerSearch.results }}" as="h" hint-placeholder-count="4">
+              <button role="option" onClick="{{ h.go }}" style="{{ h.style }}">
+                <span style="font-size:14px;font-weight:700;">{{ h.label }}</span>
+                <span style="font-size:12px;color:#6F6A62;">{{ h.kind }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
       </div>
       <sc-if value="{{ perms.track }}" hint-placeholder-val="{{ true }}">
         <button class="ck-mobile-only ck-madd" onClick="{{ openAddSheet }}" aria-label="Add or import" aria-haspopup="dialog">+</button>
@@ -180,7 +194,7 @@
         <span style="font-weight:700;">{{ dataStrip.title }}</span>
         <span style="flex:1;min-width:0;">{{ dataStrip.body }}</span>
         <sc-if value="{{ dataStrip.retry }}">
-          <button onClick="{{ dataStrip.retry }}" style="padding:6px 12px;border-radius:9px;border:1px solid currentColor;background:transparent;color:inherit;font-size:11px;font-weight:700;cursor:pointer;">{{ dataStrip.retryLabel }}</button>
+          <button onClick="{{ dataStrip.retry }}" style="padding:6px 12px;border-radius:9px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;font-weight:700;cursor:pointer;">{{ dataStrip.retryLabel }}</button>
         </sc-if>
       </div>
     </sc-if>
@@ -248,7 +262,7 @@
             <span style="font-size:13px;font-weight:700;color:#A5322A;">Cannot reach the server</span>
           </div>
           <p style="margin:0;font-size:13px;line-height:1.6;color:#6F6A62;text-wrap:pretty;">Signing in needs the backend, and it is not answering. Nothing you type now could succeed.</p>
-          <p style="margin:0;font-size:12px;line-height:1.55;color:#8C877E;font-family:'IBM Plex Mono',monospace;">{{ authDownMessage }}</p>
+          <p style="margin:0;font-size:12px;line-height:1.55;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ authDownMessage }}</p>
           <button onClick="{{ retryLive }}" style="align-self:flex-start;padding:11px 17px;border-radius:12px;border:0;background:#0E6B4E;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Try again</button>
         </div>
       </div>
@@ -260,7 +274,7 @@
           <img src="./icons/icon-192.png?v=bird-20261110" alt="" width="34" height="34" style="width:34px;height:34px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
           <div style="display:flex;flex-direction:column;">
             <span style="font-size:17px;font-weight:800;letter-spacing:-0.01em;">Chatak</span>
-            <span style="font-size:10px;color:#6F6A62;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">चातक · cātaka</span>
+            <span style="font-size:12px;color:#6F6A62;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">चातक · cātaka</span>
           </div>
         </div>
 
@@ -286,7 +300,7 @@
             </sc-if>
             <div style="display:flex;align-items:center;gap:10px;">
               <span style="flex:1;height:1px;background:#EAE5DD;"></span>
-              <span style="font-size:11px;font-weight:600;color:#8C877E;">or</span>
+              <span style="font-size:12px;font-weight:600;color:#6F6A62;">or</span>
               <span style="flex:1;height:1px;background:#EAE5DD;"></span>
             </div>
             <button onClick="{{ auth.google }}" disabled="{{ auth.disabled }}" style="{{ auth.googleStyle }}"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0;"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"></path><path fill="#FBBC05" d="M10.4 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.8-6.1z"></path><path fill="#34A853" d="M24 48c6.2 0 11.6-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"></path></svg>{{ auth.googleLabel }}</button>
@@ -322,7 +336,7 @@
               <div style="padding:18px;border-radius:18px;background:#fff;border:1px solid #EAE5DD;display:flex;flex-direction:column;gap:9px;">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span style="{{ s.dot }}"></span>
-                  <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ s.label }}</span>
+                  <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ s.label }}</span>
                 </div>
                 <div style="font-size:25px;font-weight:800;letter-spacing:-0.02em;font-family:'IBM Plex Mono',monospace;">{{ s.value }}</div>
                 <div style="font-size:12px;line-height:1.45;color:#6F6A62;">{{ s.note }}</div>
@@ -342,7 +356,7 @@
                   <sc-for list="{{ products }}" as="p" hint-placeholder-count="5">
                     <button onClick="{{ p.open }}" style="text-align:left;padding:0;border:1px solid #EAE5DD;border-radius:20px;background:#fff;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;" style-hover="border-color:#D2CABC;box-shadow:0 8px 24px rgba(28,26,23,0.07);">
                       <div style="height:116px;background-image:repeating-linear-gradient(135deg,#F1EDE6 0 8px,#F7F4EF 8px 16px);display:flex;align-items:center;justify-content:center;border-bottom:1px solid #EFEAE2;">
-                        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6F6A62;letter-spacing:0.05em;">{{ p.shotLabel }}</span>
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6F6A62;letter-spacing:0.05em;">{{ p.shotLabel }}</span>
                       </div>
                       <div style="padding:14px;display:flex;flex-direction:column;gap:10px;">
                         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
@@ -356,7 +370,7 @@
                         <svg viewBox="0 0 220 40" preserveAspectRatio="none" style="width:100%;height:38px;display:block;">
                           <polyline points="{{ p.spark }}" fill="none" stroke="{{ p.sparkColor }}" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"></polyline>
                         </svg>
-                        <div style="font-size:11px;color:#6F6A62;font-weight:600;">{{ p.storeLine }}</div>
+                        <div style="font-size:12px;color:#6F6A62;font-weight:600;">{{ p.storeLine }}</div>
                       </div>
                     </button>
                   </sc-for>
@@ -371,14 +385,14 @@
                   <span style="font-size:12px;color:#6F6A62;">Advertised vs. real discount, across every store we track</span>
                 </div>
                 <div style="border:1px solid #EAE5DD;border-radius:20px;background:#fff;overflow:hidden;">
-                  <div class="ck-deal-head" style="display:grid;grid-template-columns:2.4fr 1fr 1fr 1fr 96px;gap:12px;padding:11px 18px;background:#FBFAF7;border-bottom:1px solid #EFEAE2;font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;">
+                  <div class="ck-deal-head" style="display:grid;grid-template-columns:2.4fr 1fr 1fr 1fr 96px;gap:12px;padding:11px 18px;background:#FBFAF7;border-bottom:1px solid #EFEAE2;font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;">
                     <span>Product</span><span>Store</span><span>Advertised</span><span>Real</span><span>Verdict</span>
                   </div>
                   <sc-for list="{{ deals }}" as="d" hint-placeholder-count="5">
                     <button class="ck-deal-row" onClick="{{ d.open }}" style="width:100%;text-align:left;display:grid;grid-template-columns:2.4fr 1fr 1fr 1fr 96px;gap:12px;align-items:center;padding:14px 18px;border:0;border-bottom:1px solid #F2EEE7;background:#fff;cursor:pointer;" style-hover="background:#FBFAF7;">
                       <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
                         <span style="font-size:13px;font-weight:700;">{{ d.name }}</span>
-                        <span style="font-size:11px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ d.priceText }}</span>
+                        <span style="font-size:12px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ d.priceText }}</span>
                       </div>
                       <span style="font-size:12px;font-weight:600;color:#6F6A62;">{{ d.store }}</span>
                       <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#6F6A62;text-decoration:line-through;text-decoration-color:#C9C1B6;">{{ d.advertised }}</span>
@@ -402,7 +416,7 @@
 
           <div class="ck-prod-hero" style="display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start;">
             <div class="ck-prod-shot" style="aspect-ratio:1;border-radius:20px;border:1px solid #EAE5DD;background-image:repeating-linear-gradient(135deg,#F1EDE6 0 9px,#F8F5F0 9px 18px);display:flex;align-items:center;justify-content:center;">
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6F6A62;letter-spacing:0.05em;text-align:center;padding:0 16px;text-wrap:pretty;">{{ product.shotLabel }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6F6A62;letter-spacing:0.05em;text-align:center;padding:0 16px;text-wrap:pretty;">{{ product.shotLabel }}</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:14px;">
               <div>
@@ -411,7 +425,7 @@
               </div>
               <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
                 <div style="display:flex;flex-direction:column;gap:2px;">
-                  <span style="font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;">Best price today</span>
+                  <span style="font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;">Best price today</span>
                   <span style="font-family:'IBM Plex Mono',monospace;font-size:34px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;">{{ product.currentText }}</span>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:5px;padding-bottom:4px;">
@@ -421,7 +435,7 @@
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <sc-for list="{{ product.tags }}" as="t" hint-placeholder-count="3">
-                  <span style="padding:5px 11px;border-radius:999px;background:#F1EDE6;font-size:11px;font-weight:600;color:#6F6A62;">{{ t.text }}</span>
+                  <span style="padding:5px 11px;border-radius:999px;background:#F1EDE6;font-size:12px;font-weight:600;color:#6F6A62;">{{ t.text }}</span>
                 </sc-for>
               </div>
             </div>
@@ -436,28 +450,28 @@
             <div style="{{ verdictCardStyle }}">
               <div class="ck-stack ck-verdict" style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;">
                 <div style="{{ verdictLightStyle }}">
-                  <span style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;">{{ product.verdictLabel }}</span>
+                  <span style="font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;">{{ product.verdictLabel }}</span>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:9px;">
                   <h2 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-0.015em;text-wrap:pretty;">{{ product.headline }}</h2>
                   <p style="margin:0;font-size:14px;line-height:1.55;color:#4A443C;max-width:70ch;text-wrap:pretty;">{{ product.reason }}</p>
                   <div style="display:flex;flex-direction:column;gap:5px;max-width:280px;margin-top:3px;">
-                    <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">
                       <span>{{ product.confidenceLabel }}</span><span>{{ product.confidenceText }}</span>
                     </div>
                     <div style="height:6px;border-radius:99px;background:rgba(28,26,23,0.1);overflow:hidden;">
                       <div style="{{ confidenceBarStyle }}"></div>
                     </div>
-                    <span style="font-size:11px;line-height:1.45;color:#6F6A62;">{{ product.confidenceNote }}</span>
+                    <span style="font-size:12px;line-height:1.45;color:#6F6A62;">{{ product.confidenceNote }}</span>
                   </div>
                 </div>
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin-top:18px;padding-top:18px;border-top:1px solid rgba(28,26,23,0.08);">
                 <sc-for list="{{ product.timeline }}" as="e" hint-placeholder-count="3">
                   <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.72);">
-                    <span style="font-size:11px;font-weight:700;color:#6F6A62;">{{ e.when }}</span>
+                    <span style="font-size:12px;font-weight:700;color:#6F6A62;">{{ e.when }}</span>
                     <span style="font-size:13px;font-weight:700;">{{ e.label }}</span>
-                    <span style="font-size:11px;color:#6F6A62;">{{ e.note }}</span>
+                    <span style="font-size:12px;color:#6F6A62;">{{ e.note }}</span>
                   </div>
                 </sc-for>
               </div>
@@ -476,7 +490,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:22px;flex-shrink:0;flex-wrap:wrap;">
                 <div style="display:flex;flex-direction:column;gap:5px;min-width:150px;">
-                  <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">
+                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">
                     <span>{{ product.confidenceLabel }}</span><span>{{ product.confidenceText }}</span>
                   </div>
                   <div style="height:6px;border-radius:99px;background:rgba(28,26,23,0.1);overflow:hidden;">
@@ -498,9 +512,9 @@
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px;">
                 <sc-for list="{{ product.forensics }}" as="f" hint-placeholder-count="4">
                   <div style="display:flex;flex-direction:column;gap:5px;padding:14px;border-radius:14px;background:#FBFAF7;border:1px solid #F0ECE4;">
-                    <span style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ f.label }}</span>
+                    <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ f.label }}</span>
                     <span style="{{ f.valueStyle }}">{{ f.value }}</span>
-                    <span style="font-size:11px;line-height:1.45;color:#6F6A62;">{{ f.note }}</span>
+                    <span style="font-size:12px;line-height:1.45;color:#6F6A62;">{{ f.note }}</span>
                   </div>
                 </sc-for>
               </div>
@@ -555,8 +569,8 @@
                 </sc-for>
               </svg>
 
-              <div class="ck-reflabel" style="position:absolute;top:21px;left:10px;font-size:10px;font-weight:700;letter-spacing:0.08em;color:#6F6A62;pointer-events:none;">RETAILER REFERENCE PRICE</div>
-              <div style="position:absolute;top:20px;right:10px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;color:#6F6A62;pointer-events:none;">{{ chart.refRange }}</div>
+              <div class="ck-reflabel" style="position:absolute;top:21px;left:10px;font-size:12px;font-weight:700;letter-spacing:0.08em;color:#6F6A62;pointer-events:none;">RETAILER REFERENCE PRICE</div>
+              <div style="position:absolute;top:20px;right:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;color:#6F6A62;pointer-events:none;">{{ chart.refRange }}</div>
               <sc-for list="{{ chart.xLabels }}" as="x" hint-placeholder-count="5">
                 <div style="{{ x.style }}">{{ x.label }}</div>
               </sc-for>
@@ -565,13 +579,13 @@
               </sc-for>
 
               <div onPointerDown="{{ startDrag }}" style="{{ targetHandleStyle }}">
-                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;">{{ targetText }}</span>
-                <span style="font-size:10px;opacity:0.75;font-weight:700;letter-spacing:0.06em;">DRAG</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;">{{ targetText }}</span>
+                <span style="font-size:12px;opacity:0.75;font-weight:700;letter-spacing:0.06em;">DRAG</span>
               </div>
 
               <sc-if value="{{ chart.hasHover }}">
                 <div style="{{ tooltipStyle }}">
-                  <div style="font-size:11px;font-weight:700;color:#6F6A62;margin-bottom:7px;">{{ chart.hoverDate }}</div>
+                  <div style="font-size:12px;font-weight:700;color:#6F6A62;margin-bottom:7px;">{{ chart.hoverDate }}</div>
                   <sc-for list="{{ chart.hoverRows }}" as="r" hint-placeholder-count="3">
                     <div style="display:flex;align-items:center;gap:9px;justify-content:space-between;padding:2px 0;">
                       <span style="display:flex;align-items:center;gap:7px;font-size:12px;color:#4A443C;white-space:nowrap;">
@@ -587,7 +601,7 @@
 
             <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding-top:4px;">
               <sc-for list="{{ chart.legend }}" as="l" hint-placeholder-count="4">
-                <span style="display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:#6F6A62;white-space:nowrap;">
+                <span style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#6F6A62;white-space:nowrap;">
                   <span style="{{ l.swatch }}"></span>{{ l.name }}
                 </span>
               </sc-for>
@@ -598,9 +612,9 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:14px;">
             <sc-for list="{{ product.stats }}" as="s" hint-placeholder-count="4">
               <div style="padding:16px 18px;border-radius:18px;background:#fff;border:1px solid #EAE5DD;display:flex;flex-direction:column;gap:6px;">
-                <span style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ s.label }}</span>
+                <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ s.label }}</span>
                 <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;letter-spacing:-0.01em;">{{ s.value }}</span>
-                <span style="font-size:11px;color:#6F6A62;">{{ s.note }}</span>
+                <span style="font-size:12px;color:#6F6A62;">{{ s.note }}</span>
               </div>
             </sc-for>
           </div>
@@ -622,14 +636,14 @@
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <sc-for list="{{ targetPresets }}" as="t" hint-placeholder-count="3">
-                  <button onClick="{{ t.go }}" style="padding:7px 12px;border-radius:10px;border:1px solid #EAE5DD;background:#fff;font-size:11px;font-weight:600;color:#6F6A62;cursor:pointer;" style-hover="border-color:#17916B;color:#17916B;">{{ t.label }}</button>
+                  <button onClick="{{ t.go }}" style="padding:7px 12px;border-radius:10px;border:1px solid #EAE5DD;background:#fff;font-size:12px;font-weight:600;color:#6F6A62;cursor:pointer;" style-hover="border-color:#17916B;color:#17916B;">{{ t.label }}</button>
                 </sc-for>
               </div>
-              <div style="font-size:11px;color:#6F6A62;line-height:1.5;">{{ targetOdds }}</div>
+              <div style="font-size:12px;color:#6F6A62;line-height:1.5;">{{ targetOdds }}</div>
               <button onClick="{{ saveTarget }}" style="{{ saveTargetStyle }}">{{ saveTargetLabel }}</button>
               <sc-if value="{{ targetExtras }}">
                 <div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid #F2EEE7;">
-                  <span style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">Also tell me when</span>
+                  <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">Also tell me when</span>
                   <sc-for list="{{ targetExtras }}" as="x" hint-placeholder-count="2">
                     <button onClick="{{ x.toggle }}" role="switch" aria-checked="{{ x.on }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:inherit;">
                       <span style="font-size:12px;font-weight:600;">{{ x.label }}</span>
@@ -641,16 +655,16 @@
             </div>
 
             <div class="ck-stores" style="border-radius:20px;background:#fff;border:1px solid #EAE5DD;overflow:hidden;">
-              <div style="display:grid;grid-template-columns:1.3fr 1fr 0.9fr 1fr;gap:10px;padding:12px 18px;background:#FBFAF7;border-bottom:1px solid #EFEAE2;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">
+              <div style="display:grid;grid-template-columns:1.3fr 1fr 0.9fr 1fr;gap:10px;padding:12px 18px;background:#FBFAF7;border-bottom:1px solid #EFEAE2;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">
                 <span>Store</span><span>Today</span><span>30-day</span><span>Reference price</span>
               </div>
-              <div style="padding:10px 18px;background:#FBFAF7;border-bottom:1px solid #EFEAE2;font-size:11px;line-height:1.45;color:#6F6A62;">{{ storeCoverageNote }}</div>
+              <div style="padding:10px 18px;background:#FBFAF7;border-bottom:1px solid #EFEAE2;font-size:12px;line-height:1.45;color:#6F6A62;">{{ storeCoverageNote }}</div>
               <sc-for list="{{ product.storeRows }}" as="s" hint-placeholder-count="6">
                 <div style="display:grid;grid-template-columns:1.3fr 1fr 0.9fr 1fr;gap:10px;align-items:center;padding:13px 18px;border-bottom:1px solid #F2EEE7;">
                   <span style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;min-width:0;">
                     <span style="{{ s.dot }}"></span><span>{{ s.name }}</span>
                     <sc-if value="{{ s.planned }}">
-                      <span style="padding:2px 6px;border-radius:6px;background:#F1EDE6;color:#6F6A62;font-size:10px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;">PLANNED</span>
+                      <span style="padding:2px 6px;border-radius:6px;background:#F1EDE6;color:#6F6A62;font-size:12px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;">PLANNED</span>
                     </sc-if>
                   </span>
                   <span style="{{ s.priceStyle }}">{{ s.price }}</span>
@@ -658,7 +672,7 @@
                   <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                     <span style="{{ s.refStyle }}">{{ s.ref }}</span>
                     <sc-if value="{{ s.refNote }}">
-                      <span style="font-size:10px;font-weight:600;color:#C2453B;line-height:1.3;">{{ s.refNote }}</span>
+                      <span style="font-size:12px;font-weight:600;color:#C2453B;line-height:1.3;">{{ s.refNote }}</span>
                     </sc-if>
                   </span>
                 </div>
@@ -690,7 +704,7 @@
                   <input value="{{ urlValue }}" onChange="{{ onUrlInput }}" placeholder="https://item.rakuten.co.jp/…" style="flex:1;min-width:min(240px,100%);padding:13px 15px;border-radius:14px;border:1px solid #EAE5DD;outline:0;font-size:13px;font-family:'IBM Plex Mono',monospace;" />
                   <button onClick="{{ fetchUrl }}" style="padding:13px 22px;border-radius:14px;border:0;background:#1C1A17;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Fetch</button>
                 </div>
-                <span style="font-size:11px;color:#6F6A62;">Works with Rakuten Ichiba and Yahoo Shopping today. More stores as we add them.</span>
+                <span style="font-size:12px;color:#6F6A62;">Works with Rakuten Ichiba and Yahoo Shopping today. More stores as we add them.</span>
               </div>
 
               <sc-if value="{{ urlError }}">
@@ -700,10 +714,10 @@
                 <div style="padding:20px;border-radius:20px;background:#fff;border:1px solid #E1EDE8;display:grid;grid-template-columns:96px 1fr auto;gap:18px;align-items:center;" class="ck-match">
                   <div style="aspect-ratio:1;border-radius:14px;background-image:repeating-linear-gradient(135deg,#F1EDE6 0 8px,#F8F5F0 8px 16px);border:1px solid #EFEAE2;"></div>
                   <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
-                    <span style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0F6B4F;">{{ urlMatched.status }}</span>
+                    <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0F6B4F;">{{ urlMatched.status }}</span>
                     <span style="font-size:15px;font-weight:700;text-wrap:pretty;">{{ urlMatched.name }}</span>
                     <span style="font-size:12px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ urlMatched.priceText }}</span>
-                    <span style="font-size:11px;color:#6F6A62;line-height:1.45;">{{ urlMatched.note }}</span>
+                    <span style="font-size:12px;color:#6F6A62;line-height:1.45;">{{ urlMatched.note }}</span>
                   </div>
                   <button onClick="{{ urlMatched.open }}" style="padding:12px 20px;border-radius:13px;border:0;background:#0E6B4E;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">{{ urlMatched.cta }}</button>
                 </div>
@@ -716,7 +730,7 @@
               <div style="padding:22px;border-radius:20px;background:#1C1A17;display:flex;flex-direction:column;gap:14px;">
                 <div style="aspect-ratio:4/3;border-radius:16px;background:#2A2723;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;">
                   <div style="width:72%;height:44%;border:2px solid #17916B;border-radius:10px;"></div>
-                  <span style="position:absolute;bottom:14px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6F6A62;letter-spacing:0.05em;">camera feed · JAN / EAN</span>
+                  <span style="position:absolute;bottom:14px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6F6A62;letter-spacing:0.05em;">camera feed · JAN / EAN</span>
                 </div>
                 <span style="font-size:12px;color:#B5AEA4;line-height:1.5;">Point at the barcode on the shelf tag, or type the digits below.</span>
                 <div style="display:flex;gap:8px;">
@@ -727,14 +741,14 @@
               <div style="padding:22px;border-radius:20px;background:#fff;border:1px solid #EAE5DD;display:flex;flex-direction:column;gap:14px;">
                 <div style="display:flex;flex-direction:column;gap:4px;">
                   <h3 style="margin:0;font-size:13px;font-weight:800;">Last scan</h3>
-                  <span style="font-size:11px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ scan.code }} · {{ scan.where }}</span>
+                  <span style="font-size:12px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ scan.code }} · {{ scan.where }}</span>
                 </div>
-                <div style="padding:11px 13px;border-radius:12px;background:#FBFAF7;border:1px solid #F0ECE4;font-size:11px;line-height:1.5;color:#6F6A62;">{{ scan.note }}</div>
+                <div style="padding:11px 13px;border-radius:12px;background:#FBFAF7;border:1px solid #F0ECE4;font-size:12px;line-height:1.5;color:#6F6A62;">{{ scan.note }}</div>
                 <sc-for list="{{ scan.candidates }}" as="c" hint-placeholder-count="3">
                   <button onClick="{{ c.open }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid #EFEAE2;background:#fff;cursor:pointer;text-align:left;" style-hover="border-color:#D2CABC;">
                     <span style="display:flex;flex-direction:column;gap:3px;min-width:0;">
                       <span style="font-size:12px;font-weight:700;">{{ c.name }}</span>
-                      <span style="font-size:10px;color:#6F6A62;">{{ c.shop }}</span>
+                      <span style="font-size:12px;color:#6F6A62;">{{ c.shop }}</span>
                     </span>
                     <span style="display:flex;align-items:center;gap:9px;flex-shrink:0;">
                       <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;">{{ c.priceText }}</span>
@@ -754,7 +768,7 @@
                   <div style="aspect-ratio:1;border-radius:11px;background-image:repeating-linear-gradient(135deg,#F1EDE6 0 7px,#F8F5F0 7px 14px);"></div>
                   <span style="display:flex;flex-direction:column;gap:3px;min-width:0;">
                     <span style="font-size:13px;font-weight:700;">{{ r.name }}</span>
-                    <span style="font-size:11px;color:#6F6A62;">{{ r.sub }}</span>
+                    <span style="font-size:12px;color:#6F6A62;">{{ r.sub }}</span>
                   </span>
                   <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;">{{ r.priceText }}</span>
                 </button>
@@ -817,7 +831,7 @@
                   <span style="{{ a.switchStyle }}"><span style="{{ a.knobStyle }}"></span></span>
                 </div>
                 <span style="font-size:13px;font-weight:700;text-align:left;">{{ a.label }}</span>
-                <span style="font-size:11px;line-height:1.45;color:#6F6A62;text-align:left;">{{ a.note }}</span>
+                <span style="font-size:12px;line-height:1.45;color:#6F6A62;text-align:left;">{{ a.note }}</span>
               </button>
             </sc-for>
           </div>
@@ -825,25 +839,25 @@
           <div style="border-radius:20px;background:#fff;border:1px solid #EAE5DD;overflow:hidden;">
             <div style="padding:16px 20px;border-bottom:1px solid #EFEAE2;display:flex;align-items:center;gap:12px;">
               <h3 style="margin:0;font-size:14px;font-weight:800;">Active alerts</h3>
-              <span style="font-size:11px;color:#6F6A62;">{{ activeAlertCount }} running</span>
+              <span style="font-size:12px;color:#6F6A62;">{{ activeAlertCount }} running</span>
             </div>
             <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="4">
               <div class="ck-alert-row" style="display:grid;grid-template-columns:1.8fr 1.1fr 1fr auto;gap:14px;align-items:center;padding:15px 20px;border-bottom:1px solid #F2EEE7;">
                 <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
                   <span style="font-size:13px;font-weight:700;">{{ a.product }}</span>
-                  <span style="font-size:11px;color:#6F6A62;">{{ a.rule }}</span>
+                  <span style="font-size:12px;color:#6F6A62;">{{ a.rule }}</span>
                 </div>
                 <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#6F6A62;">{{ a.current }}</span>
                 <div style="display:flex;flex-direction:column;gap:5px;">
                   <div style="height:5px;border-radius:99px;background:#F1EDE6;overflow:hidden;">
                     <div style="{{ a.barStyle }}"></div>
                   </div>
-                  <span style="font-size:10px;color:#6F6A62;font-weight:600;">{{ a.distance }}</span>
+                  <span style="font-size:12px;color:#6F6A62;font-weight:600;">{{ a.distance }}</span>
                 </div>
                 <span style="display:flex;align-items:center;gap:8px;justify-content:flex-end;">
                   <span style="{{ a.pill }}">{{ a.status }}</span>
                   <sc-if value="{{ a.remove }}">
-                    <button onClick="{{ a.remove }}" title="Remove this alert" aria-label="Remove this alert" style="width:26px;height:26px;border-radius:8px;border:1px solid #EAE5DD;background:#fff;color:#8C877E;font-size:14px;line-height:1;cursor:pointer;padding:0;" style-hover="border-color:#C2453B;color:#C2453B;">×</button>
+                    <button onClick="{{ a.remove }}" title="Remove this alert" aria-label="Remove this alert" style="width:26px;height:26px;border-radius:8px;border:1px solid #EAE5DD;background:#fff;color:#6F6A62;font-size:14px;line-height:1;cursor:pointer;padding:0;" style-hover="border-color:#C2453B;color:#C2453B;">×</button>
                   </sc-if>
                 </span>
               </div>
@@ -857,7 +871,7 @@
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <h3 style="margin:0;font-size:14px;font-weight:800;">{{ inboxTitle }}</h3>
               <sc-if value="{{ inboxUnreadLabel }}">
-                <span style="padding:2px 8px;border-radius:999px;background:#E3F3EC;color:#0E6B4E;font-size:11px;font-weight:700;">{{ inboxUnreadLabel }}</span>
+                <span style="padding:2px 8px;border-radius:999px;background:#E3F3EC;color:#0E6B4E;font-size:12px;font-weight:700;">{{ inboxUnreadLabel }}</span>
               </sc-if>
               <sc-if value="{{ markAllRead }}">
                 <button onClick="{{ markAllRead }}" style="margin-left:auto;padding:0;border:0;background:none;color:#0F6B4F;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">Mark all read</button>
@@ -868,10 +882,10 @@
                 <span style="{{ l.dot }}"></span>
                 <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;">
                   <span style="{{ l.titleStyle }}">{{ l.title }}</span>
-                  <span style="font-size:11px;color:#6F6A62;line-height:1.45;">{{ l.body }}</span>
-                  <sc-if value="{{ l.via }}"><span style="font-size:10px;color:#8C877E;font-weight:600;">{{ l.via }}</span></sc-if>
+                  <span style="font-size:12px;color:#6F6A62;line-height:1.45;">{{ l.body }}</span>
+                  <sc-if value="{{ l.via }}"><span style="font-size:12px;color:#6F6A62;font-weight:600;">{{ l.via }}</span></sc-if>
                 </div>
-                <span style="font-size:11px;color:#6F6A62;white-space:nowrap;font-weight:600;">{{ l.when }}</span>
+                <span style="font-size:12px;color:#6F6A62;white-space:nowrap;font-weight:600;">{{ l.when }}</span>
               </button>
             </sc-for>
             <sc-if value="{{ inboxEmpty }}">
@@ -893,7 +907,7 @@
               <button onClick="{{ f.go }}" style="{{ f.style }}">{{ f.label }}</button>
             </sc-for>
           </div>
-          <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ dealCountLabel }}</span>
+          <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ dealCountLabel }}</span>
           <sc-if value="{{ dealEmpty }}">
             <div style="padding:34px;border-radius:20px;background:#fff;border:1px dashed #E2DCD2;text-align:center;font-size:13px;color:#6F6A62;">No deals match that filter right now.</div>
           </sc-if>
@@ -903,7 +917,7 @@
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
                   <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
                     <span style="font-size:14px;font-weight:700;line-height:1.35;text-wrap:pretty;">{{ d.name }}</span>
-                    <span style="font-size:11px;color:#6F6A62;font-weight:600;">{{ d.store }} · {{ d.event }}</span>
+                    <span style="font-size:12px;color:#6F6A62;font-weight:600;">{{ d.store }} · {{ d.event }}</span>
                   </div>
                   <span style="{{ d.pill }}">{{ d.verdictLabel }}</span>
                 </div>
@@ -912,15 +926,15 @@
                   <span style="{{ d.wasStyle }}">{{ d.wasText }}</span>
                 </div>
                 <sc-if value="{{ d.wasNote }}">
-                  <span style="font-size:11px;color:#C2453B;font-weight:600;margin-top:-8px;">{{ d.wasNote }}</span>
+                  <span style="font-size:12px;color:#C2453B;font-weight:600;margin-top:-8px;">{{ d.wasNote }}</span>
                 </sc-if>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                   <div style="padding:10px 12px;border-radius:12px;background:#FBFAF7;border:1px solid #F0ECE4;display:flex;flex-direction:column;gap:2px;">
-                    <span style="font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;">Advertised</span>
+                    <span style="font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;">Advertised</span>
                     <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:#6F6A62;">{{ d.advertised }}</span>
                   </div>
                   <div style="{{ d.realBoxStyle }}">
-                    <span style="font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;opacity:0.7;">Real</span>
+                    <span style="font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;opacity:0.7;">Real</span>
                     <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;">{{ d.real }}</span>
                   </div>
                 </div>
@@ -942,7 +956,7 @@
               <div style="{{ m.cardStyle }}">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
                   <span style="font-size:14px;font-weight:800;letter-spacing:-0.01em;">{{ m.month }}</span>
-                  <span style="font-size:10px;font-weight:700;color:#6F6A62;letter-spacing:0.05em;">{{ m.year }}</span>
+                  <span style="font-size:12px;font-weight:700;color:#6F6A62;letter-spacing:0.05em;">{{ m.year }}</span>
                 </div>
                 <sc-for list="{{ m.events }}" as="e" hint-placeholder-count="1">
                   <div style="display:flex;flex-direction:column;gap:4px;padding:11px 13px;border-radius:13px;background:#FBFAF7;border:1px solid #F0ECE4;">
@@ -950,11 +964,11 @@
                       <span style="font-size:12px;font-weight:700;">{{ e.label }}</span>
                       <span style="{{ e.dropStyle }}" title="Estimated, not measured">{{ e.drop }}</span>
                     </div>
-                    <span style="font-size:10px;color:#6F6A62;font-weight:600;">{{ e.dates }}</span>
+                    <span style="font-size:12px;color:#6F6A62;font-weight:600;">{{ e.dates }}</span>
                   </div>
                 </sc-for>
                 <sc-if value="{{ m.quiet }}">
-                  <span style="font-size:11px;color:#6F6A62;padding:6px 0;">No major events recorded</span>
+                  <span style="font-size:12px;color:#6F6A62;padding:6px 0;">No major events recorded</span>
                 </sc-if>
               </div>
             </sc-for>
@@ -994,7 +1008,7 @@
               <sc-if value="{{ mx.finderHasAreas }}">
                 <div style="display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                    <span style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;"><span style="display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#EAF4EF;color:#0E6B4E;font-size:10px;letter-spacing:0;">1</span><span>Area</span></span>
+                    <span style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;"><span style="display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#EAF4EF;color:#0E6B4E;font-size:12px;letter-spacing:0;">1</span><span>Area</span></span>
                     <button type="button" onClick="{{ mx.findNearest }}" style="display:flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:#0F6B4F;font-size:12px;font-weight:700;cursor:pointer;">
                       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
                       <span>Use my location</span>
@@ -1012,13 +1026,13 @@
                     </sc-for>
                   </div>
                   <sc-if value="{{ mx.geoNote }}">
-                    <span style="font-size:11px;font-weight:600;color:#0E6B4E;">{{ mx.geoNote }}</span>
+                    <span style="font-size:12px;font-weight:600;color:#0E6B4E;">{{ mx.geoNote }}</span>
                   </sc-if>
                 </div>
               </sc-if>
 
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <span style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;"><span style="display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#EAF4EF;color:#0E6B4E;font-size:10px;letter-spacing:0;">2</span><span>Category</span></span>
+                <span style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;"><span style="display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#EAF4EF;color:#0E6B4E;font-size:12px;letter-spacing:0;">2</span><span>Category</span></span>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <sc-for list="{{ mx.finderCats }}" as="c" hint-placeholder-count="4">
                     <button onClick="{{ c.pick }}" style="{{ c.style }}"><span>{{ c.label }}</span><span style="{{ c.nStyle }}">{{ c.n }}</span></button>
@@ -1028,8 +1042,8 @@
 
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                  <span style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;"><span style="display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#EAF4EF;color:#0E6B4E;font-size:10px;letter-spacing:0;">3</span><span>Shop</span></span>
-                  <span style="font-size:11px;color:#6F6A62;">{{ mx.finderCount }}</span>
+                  <span style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;"><span style="display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#EAF4EF;color:#0E6B4E;font-size:12px;letter-spacing:0;">3</span><span>Shop</span></span>
+                  <span style="font-size:12px;color:#6F6A62;">{{ mx.finderCount }}</span>
                 </div>
                 <input value="{{ mx.finderQuery }}" onChange="{{ mx.onFinderQuery }}" onKeyDown="{{ mx.onFinderKey }}" placeholder="Filter by name, or type a new shop" style="padding:10px 12px;border-radius:11px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;font-weight:500;color:#1C1A17;outline:none;" />
                 <div style="display:flex;flex-direction:column;border:1px solid #EFEAE2;border-radius:14px;overflow:hidden;max-height:320px;overflow-y:auto;">
@@ -1038,9 +1052,9 @@
                       <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                         <span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1C1A17;">
                           <span>{{ sh.name }}</span>
-                          <sc-if value="{{ sh.fav }}"><span style="font-size:10px;font-weight:700;color:#9A6A00;">★ Cost favourite</span></sc-if>
+                          <sc-if value="{{ sh.fav }}"><span style="font-size:12px;font-weight:700;color:#9A6A00;">★ Cost favourite</span></sc-if>
                         </span>
-                        <span style="font-size:11px;color:#6F6A62;">{{ sh.meta }}</span>
+                        <span style="font-size:12px;color:#6F6A62;">{{ sh.meta }}</span>
                       </div>
                       <button onClick="{{ sh.pick }}" style="{{ sh.btnStyle }}">{{ sh.btn }}</button>
                     </div>
@@ -1049,7 +1063,7 @@
                     <div style="padding:14px;font-size:12px;color:#6F6A62;">{{ mx.finderEmpty }}</div>
                   </sc-if>
                   <sc-if value="{{ mx.finderMore }}">
-                    <div style="padding:10px 14px;border-top:1px solid #F2EEE7;font-size:11px;color:#6F6A62;background:#FBFAF7;">{{ mx.finderMore }}</div>
+                    <div style="padding:10px 14px;border-top:1px solid #F2EEE7;font-size:12px;color:#6F6A62;background:#FBFAF7;">{{ mx.finderMore }}</div>
                   </sc-if>
                 </div>
               </div>
@@ -1073,7 +1087,7 @@
               <div style="padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                   <h2 style="margin:0;font-size:15px;font-weight:800;letter-spacing:-0.01em;">Shops from Cost</h2>
-                  <span style="font-size:11px;color:#6F6A62;">{{ mx.pickScope }}</span>
+                  <span style="font-size:12px;color:#6F6A62;">{{ mx.pickScope }}</span>
                 </div>
                 <sc-if value="{{ mx.pickSearch }}">
                   <input value="{{ mx.pickQuery }}" onChange="{{ mx.onPickQuery }}" placeholder="Filter shops…" style="padding:10px 12px;border-radius:11px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;" />
@@ -1092,7 +1106,7 @@
                   <button onClick="{{ r.toggle }}" role="switch" aria-checked="{{ r.on }}" style="{{ r.rowStyle }}">
                     <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                       <span style="{{ r.nameStyle }}">{{ r.name }}</span>
-                      <sc-if value="{{ r.note }}"><span style="font-size:10px;font-weight:700;color:#96620A;">{{ r.note }}</span></sc-if>
+                      <sc-if value="{{ r.note }}"><span style="font-size:12px;font-weight:700;color:#96620A;">{{ r.note }}</span></sc-if>
                     </span>
                     <span style="{{ r.switchStyle }}"><span style="{{ r.knobStyle }}"></span></span>
                   </button>
@@ -1145,7 +1159,7 @@
                 <button onClick="{{ mx.bell.cancel }}" style="padding:10px 12px;border-radius:12px;border:0;background:none;color:#6F6A62;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
               </div>
               <sc-if value="{{ mx.bell.hint }}"><span style="font-size:12px;color:#0F6B4F;font-weight:600;">{{ mx.bell.hint }}</span></sc-if>
-              <span style="font-size:11px;line-height:1.5;color:#6F6A62;">{{ mx.bell.note }}</span>
+              <span style="font-size:12px;line-height:1.5;color:#6F6A62;">{{ mx.bell.note }}</span>
             </section>
           </sc-if>
 
@@ -1153,7 +1167,7 @@
             <section style="padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #D6E9E0;display:flex;flex-direction:column;gap:10px;">
               <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                 <h2 style="margin:0;font-size:15px;font-weight:800;letter-spacing:-0.01em;">In a shop?</h2>
-                <span style="font-size:11px;color:#6F6A62;">Tap it — only that shop and your items show, for quick entry.</span>
+                <span style="font-size:12px;color:#6F6A62;">Tap it — only that shop and your items show, for quick entry.</span>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <sc-for list="{{ mx.hereChoices }}" as="c" hint-placeholder-count="5">
@@ -1172,7 +1186,7 @@
               <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:#F3F9F6;border-bottom:1px solid #D6E9E0;border-radius:18px 18px 0 0;">
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
                   <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
-                    <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#0E6B4E;">You're at</span>
+                    <span style="font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#0E6B4E;">You're at</span>
                     <h2 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-0.02em;">{{ mx.hereName }}</h2>
                     <span style="font-size:12px;color:#4F6B60;">{{ mx.hereSub }}</span>
                   </div>
@@ -1194,18 +1208,18 @@
                   <div style="{{ e.rowStyle }}">
                     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
                       <span style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
-                        <sc-if value="{{ e.pinned }}"><span style="font-size:11px;color:#C08A15;">★</span></sc-if>
+                        <sc-if value="{{ e.pinned }}"><span style="font-size:12px;color:#C08A15;">★</span></sc-if>
                         <span style="font-size:14px;font-weight:700;">{{ e.name }}</span>
-                        <span style="font-size:11px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ e.size }}</span>
+                        <span style="font-size:12px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ e.size }}</span>
                       </span>
-                      <span style="font-size:11px;color:#6F6A62;">{{ e.last }}</span>
-                      <sc-if value="{{ e.best }}"><span style="font-size:11px;font-weight:600;color:#0F6B4F;">{{ e.best }}</span></sc-if>
-                      <sc-if value="{{ e.alertText }}"><span style="font-size:11px;font-weight:700;color:#0E6B4E;">{{ e.alertText }}</span></sc-if>
+                      <span style="font-size:12px;color:#6F6A62;">{{ e.last }}</span>
+                      <sc-if value="{{ e.best }}"><span style="font-size:12px;font-weight:600;color:#0F6B4F;">{{ e.best }}</span></sc-if>
+                      <sc-if value="{{ e.alertText }}"><span style="font-size:12px;font-weight:700;color:#0E6B4E;">{{ e.alertText }}</span></sc-if>
                     </div>
                     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
                       <input value="{{ e.value }}" onChange="{{ e.onChange }}" placeholder="{{ e.placeholder }}" inputMode="numeric" enterKeyHint="next" aria-label="{{ e.label }}" style="{{ e.inputStyle }}" />
                       <sc-if value="{{ e.canSame }}">
-                        <button onClick="{{ e.same }}" style="padding:0;border:0;background:none;color:#0E6B4E;font-size:11px;font-weight:700;cursor:pointer;">{{ e.sameLabel }}</button>
+                        <button onClick="{{ e.same }}" style="padding:0;border:0;background:none;color:#0E6B4E;font-size:12px;font-weight:700;cursor:pointer;">{{ e.sameLabel }}</button>
                       </sc-if>
                     </div>
                   </div>
@@ -1253,7 +1267,7 @@
                       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
                         <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                           <span style="font-size:13px;font-weight:700;">{{ q.item }}</span>
-                          <span style="font-size:11px;color:#6F6A62;">{{ q.shop }} · {{ q.ago }}</span>
+                          <span style="font-size:12px;color:#6F6A62;">{{ q.shop }} · {{ q.ago }}</span>
                         </span>
                         <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;">{{ q.price }}</span>
                       </div>
@@ -1272,22 +1286,22 @@
               </section>
             </sc-if>
 
-            <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:#6F6A62;font-weight:600;">
+            <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#6F6A62;font-weight:600;">
               <span style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:3px;background:#DDF0E7;border:1px solid #9FD3BE;"></span>lowest in column</span>
               <span style="display:flex;align-items:center;gap:6px;"><span style="font-family:'IBM Plex Mono',monospace;opacity:0.45;">{{ mx.staleSample }}</span>stale · {{ mx.staleDays }}+ days</span>
-              <span style="display:flex;align-items:center;gap:6px;"><span style="padding:1px 5px;border-radius:5px;background:#F1EDE6;font-size:10px;font-weight:700;">shelf</span>seen on shelf, not paid</span>
+              <span style="display:flex;align-items:center;gap:6px;"><span style="padding:1px 5px;border-radius:5px;background:#F1EDE6;font-size:12px;font-weight:700;">shelf</span>seen on shelf, not paid</span>
               <span>{{ mx.hint }}</span>
             </div>
 
             <sc-if value="{{ mx.adding }}">
               <div style="padding:16px 18px;border-radius:16px;background:#fff;border:1px solid #D6E9E0;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
-                <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#6F6A62;flex:2;min-width:160px;">Item
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#6F6A62;flex:2;min-width:160px;">Item
                   <input value="{{ mx.newName }}" onChange="{{ mx.onNewName }}" placeholder="Milk" style="padding:10px 12px;border-radius:11px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:14px;color:#1C1A17;outline:none;" />
                 </label>
-                <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#6F6A62;flex:1;min-width:100px;">Pack size
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#6F6A62;flex:1;min-width:100px;">Pack size
                   <input value="{{ mx.newSize }}" onChange="{{ mx.onNewSize }}" placeholder="1 L" style="padding:10px 12px;border-radius:11px;border:1px solid #DDD7CE;background:#FBFAF7;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#1C1A17;outline:none;" />
                 </label>
-                <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#6F6A62;flex:1;min-width:130px;">Category
+                <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#6F6A62;flex:1;min-width:130px;">Category
                   <input list="chatak-mx-cats" value="{{ mx.newCat }}" onChange="{{ mx.onNewCat }}" placeholder="Dairy" style="padding:10px 12px;border-radius:11px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:14px;color:#1C1A17;outline:none;" />
                 </label>
                 <datalist id="chatak-mx-cats">
@@ -1322,14 +1336,14 @@
                 <sc-for list="{{ mx.itemCards }}" as="ic" hint-placeholder-count="3">
                   <section style="border-radius:16px;background:#fff;border:1px solid #EAE5DD;overflow:hidden;">
                     <div style="padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;">
-                      <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ ic.cat }}</span>
+                      <span style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ ic.cat }}</span>
                       <span style="font-size:15px;font-weight:800;">{{ ic.name }}<sc-if value="{{ ic.size }}"><span style="font-size:12px;font-weight:600;color:#6F6A62;"> · {{ ic.size }}</span></sc-if></span>
                     </div>
                     <sc-if value="{{ ic.empty }}"><div style="padding:10px 12px;border-top:1px solid #F2EEE7;font-size:13px;color:#6F6A62;">{{ ic.empty }}</div></sc-if>
                     <sc-for list="{{ ic.shops }}" as="sh" hint-placeholder-count="3">
                       <div style="{{ sh.rowStyle }}">
                         <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
-                          <span style="font-size:14px;font-weight:700;">{{ sh.shop }}<sc-if value="{{ sh.low }}"><span style="margin-left:6px;padding:2px 7px;border-radius:999px;background:#0E6B4E;color:#fff;font-size:11px;font-weight:700;">Lowest</span></sc-if></span>
+                          <span style="font-size:14px;font-weight:700;">{{ sh.shop }}<sc-if value="{{ sh.low }}"><span style="margin-left:6px;padding:2px 7px;border-radius:999px;background:#0E6B4E;color:#fff;font-size:12px;font-weight:700;">Lowest</span></sc-if></span>
                           <span style="{{ sh.subStyle }}">{{ sh.sub }}</span>
                         </span>
                         <span style="{{ sh.priceStyle }}">{{ sh.price }}</span>
@@ -1343,16 +1357,16 @@
             <div style="{{ mx.gridStyle }}">
               <div style="min-width:max-content;">
                 <div style="display:grid;grid-template-columns:{{ mx.cols }};background:#FBFAF7;border-bottom:1px solid #EFEAE2;">
-                  <div style="position:sticky;left:0;background:#FBFAF7;padding:12px 16px;font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;display:flex;align-items:flex-end;">Shop</div>
+                  <div style="position:sticky;left:0;background:#FBFAF7;padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;display:flex;align-items:flex-end;">Shop</div>
                   <sc-for list="{{ mx.items }}" as="it" hint-placeholder-count="8">
                     <div style="{{ it.headStyle }}">
-                      <span style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#8C877E;">{{ it.cat }}</span>
+                      <span style="font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6F6A62;">{{ it.cat }}</span>
                       <div style="display:flex;align-items:center;gap:5px;">
                         <button onClick="{{ it.toggleStar }}" title="Pin to the front (just for you)" style="{{ it.starStyle }}">★</button>
                         <span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ it.name }}</span>
                         <button onClick="{{ it.openBell }}" title="{{ it.bellTitle }}" aria-label="{{ it.bellTitle }}" style="{{ it.bellStyle }}"><svg viewBox="0 0 24 24" width="13" height="13" fill="{{ it.bellFill }}" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"></path></svg></button>
                       </div>
-                      <span style="font-size:10px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ it.size }}<sc-if value="{{ it.alertText }}"><span style="color:#0E6B4E;font-weight:700;"> · {{ it.alertText }}</span></sc-if></span>
+                      <span style="font-size:12px;color:#6F6A62;font-family:'IBM Plex Mono',monospace;">{{ it.size }}<sc-if value="{{ it.alertText }}"><span style="color:#0E6B4E;font-weight:700;"> · {{ it.alertText }}</span></sc-if></span>
                     </div>
                   </sc-for>
                   <sc-if value="{{ mx.canEdit }}">
@@ -1367,8 +1381,8 @@
                     <div style="display:grid;grid-template-columns:{{ mx.cols }};">
                       <button onClick="{{ r.toggle }}" style="{{ r.headStyle }}">
                         <span style="{{ r.nameStyle }}">{{ r.name }}</span>
-                        <sc-if value="{{ r.fav }}"><span style="font-size:10px;font-weight:700;color:#96620A;">★ Cost favourite</span></sc-if>
-                        <sc-if value="{{ r.orphan }}"><span style="font-size:10px;font-weight:700;color:#A5322A;">Removed in Cost · read-only</span></sc-if>
+                        <sc-if value="{{ r.fav }}"><span style="font-size:12px;font-weight:700;color:#96620A;">★ Cost favourite</span></sc-if>
+                        <sc-if value="{{ r.orphan }}"><span style="font-size:12px;font-weight:700;color:#A5322A;">Removed in Cost · read-only</span></sc-if>
                       </button>
                       <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="8">
                         <div style="{{ c.style }}">
@@ -1394,7 +1408,7 @@
                         <sc-for list="{{ mx.edits }}" as="e" hint-placeholder-count="8">
                           <div style="padding:10px 8px;border-left:1px solid #DCEDE5;display:flex;flex-direction:column;gap:4px;">
                             <input value="{{ e.value }}" onChange="{{ e.onChange }}" placeholder="{{ e.placeholder }}" inputMode="numeric" autoFocus="{{ e.focus }}" style="{{ e.style }}" />
-                            <span style="font-size:10px;font-weight:600;color:#5E8E7C;">{{ e.hint }}</span>
+                            <span style="font-size:12px;font-weight:600;color:#5E8E7C;">{{ e.hint }}</span>
                           </div>
                         </sc-for>
                         <div style="border-left:1px solid #DCEDE5;"></div>
@@ -1404,7 +1418,7 @@
                 </sc-for>
               </div>
             </div>
-            <span style="font-size:11px;color:#6F6A62;">Every save is kept on record; the grid shows only the latest. Blank inputs leave a price unchanged. Stars are yours alone.</span>
+            <span style="font-size:12px;color:#6F6A62;">Every save is kept on record; the grid shows only the latest. Blank inputs leave a price unchanged. Stars are yours alone.</span>
           </sc-if>
         </div>
       </sc-if>
@@ -1474,7 +1488,7 @@
                   </div>
                   <span style="font-size:12px;color:#6F6A62;">{{ c.count }}</span>
                   <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;">{{ c.range }}</span>
-                  <sc-if value="{{ c.shortlisted }}"><span style="font-size:11px;font-weight:700;color:#0E6B4E;">{{ c.shortlisted }}</span></sc-if>
+                  <sc-if value="{{ c.shortlisted }}"><span style="font-size:12px;font-weight:700;color:#0E6B4E;">{{ c.shortlisted }}</span></sc-if>
                   <div style="margin-top:auto;padding-top:7px;border-top:1px solid #F0ECE4;display:flex;gap:5px;flex-wrap:wrap;">
                     <sc-for list="{{ c.actions }}" as="a"><button onClick="{{ a.go }}" aria-pressed="{{ a.active }}" aria-label="{{ a.aria }}" disabled="{{ a.disabled }}" style="{{ a.style }}">{{ a.label }}</button></sc-for>
                   </div>
@@ -1484,7 +1498,7 @@
                 <span style="font-size:13px;font-weight:700;">New need</span>
                 <input value="{{ cmp.newCatName }}" onChange="{{ cmp.onNewCatName }}" onKeyDown="{{ cmp.onNewCatKey }}" placeholder="e.g. Rice cooker" style="padding:10px 12px;border-radius:11px;border:1px solid #DDD7CE;background:#fff;font-size:16px;color:#1C1A17;outline:none;" />
                 <button onClick="{{ cmp.createCat }}" style="{{ cmp.createCatStyle }}">Create</button>
-                <span style="font-size:11px;color:#6F6A62;line-height:1.45;">Then add the parameters it should compare under Fields.</span>
+                <span style="font-size:12px;color:#6F6A62;line-height:1.45;">Then add the parameters it should compare under Fields.</span>
               </div>
             </div>
           </sc-if>
@@ -1493,19 +1507,19 @@
           <sc-if value="{{ cmp.showAttach }}">
             <section style="padding:18px;border-radius:18px;background:#fff;border:1px solid #D6E9E0;display:flex;flex-direction:column;gap:12px;">
               <h2 style="margin:0;font-size:16px;font-weight:800;">{{ cmp.att.title }}</h2>
-              <span style="font-size:11px;color:#6F6A62;line-height:1.45;">{{ cmp.att.hint }}</span>
+              <span style="font-size:12px;color:#6F6A62;line-height:1.45;">{{ cmp.att.hint }}</span>
               <sc-if value="{{ cmp.att.hasRows }}">
                 <div style="display:flex;flex-direction:column;">
                   <sc-for list="{{ cmp.att.rows }}" as="r" hint-placeholder-count="3">
                     <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:8px 0;border-top:1px solid #F2EEE7;">
                       <span style="font-size:13px;font-weight:700;min-width:0;overflow-wrap:anywhere;">{{ r.option }}</span>
-                      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6F6A62;overflow-wrap:anywhere;">{{ r.file }}</span>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6F6A62;overflow-wrap:anywhere;">{{ r.file }}</span>
                     </div>
                   </sc-for>
                 </div>
               </sc-if>
-              <sc-if value="{{ cmp.att.already }}"><span style="font-size:11px;color:#6F6A62;">{{ cmp.att.already }}</span></sc-if>
-              <sc-if value="{{ cmp.att.unmatched }}"><span style="font-size:11px;color:#8A5A1F;line-height:1.45;overflow-wrap:anywhere;">{{ cmp.att.unmatched }}</span></sc-if>
+              <sc-if value="{{ cmp.att.already }}"><span style="font-size:12px;color:#6F6A62;">{{ cmp.att.already }}</span></sc-if>
+              <sc-if value="{{ cmp.att.unmatched }}"><span style="font-size:12px;color:#8A5A1F;line-height:1.45;overflow-wrap:anywhere;">{{ cmp.att.unmatched }}</span></sc-if>
               <sc-if value="{{ cmp.att.unmatchedRows.length }}">
                 <div style="padding:12px;border:1px solid #EAE5DD;border-radius:12px;display:flex;flex-direction:column;gap:9px;">
                   <strong style="font-size:12px;">Assign photos to products</strong>
@@ -1538,8 +1552,8 @@
                 <h2 style="margin:0;font-size:16px;font-weight:800;">{{ cmp.imp.title }}</h2>
                 <span style="font-size:12px;color:#6F6A62;line-height:1.5;">{{ cmp.imp.summary }}</span>
                 <sc-if value="{{ cmp.imp.skippedNote }}">
-                  <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6F6A62;">
-                    <span>{{ cmp.imp.skippedNote }} <button onClick="{{ cmp.imp.toggleSkipped }}" style="padding:0;border:0;background:none;color:#0F6B4F;font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">{{ cmp.imp.skippedLabel }}</button></span>
+                  <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#6F6A62;">
+                    <span>{{ cmp.imp.skippedNote }} <button onClick="{{ cmp.imp.toggleSkipped }}" style="padding:0;border:0;background:none;color:#0F6B4F;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">{{ cmp.imp.skippedLabel }}</button></span>
                     <sc-for list="{{ cmp.imp.skipped }}" as="k" hint-placeholder-count="2"><span>{{ k }}</span></sc-for>
                   </div>
                 </sc-if>
@@ -1574,7 +1588,7 @@
                         </span>
                         <span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
                           <span style="font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;">{{ r.priceText }}</span>
-                          <sc-if value="{{ r.priceNote }}"><span style="font-size:11px;color:#6F6A62;text-align:right;max-width:120px;">{{ r.priceNote }}</span></sc-if>
+                          <sc-if value="{{ r.priceNote }}"><span style="font-size:12px;color:#6F6A62;text-align:right;max-width:120px;">{{ r.priceNote }}</span></sc-if>
                           <button onClick="{{ r.toggle }}" aria-label="{{ r.toggleAria }}" style="min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #DDD7CE;background:#fff;color:#4A443C;font-size:13px;font-weight:700;cursor:pointer;">{{ r.toggleLabel }}</button>
                         </span>
                       </div>
@@ -1588,11 +1602,11 @@
                     <label style="position:relative;padding:8px 14px;border-radius:10px;border:1px solid #DDD7CE;background:#fff;color:#1C1A17;font-size:12px;font-weight:700;cursor:pointer;">Choose photos
                       <input type="file" accept="image/*" multiple="{{ cmp.imp.multi }}" onChange="{{ cmp.imp.onPhotos }}" aria-label="Photos for the import" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" />
                     </label>
-                    <span style="font-size:11px;color:#6F6A62;flex:1;min-width:200px;">{{ cmp.imp.photoHint }}</span>
+                    <span style="font-size:12px;color:#6F6A62;flex:1;min-width:200px;">{{ cmp.imp.photoHint }}</span>
                   </div>
                 </sc-if>
 
-                <sc-if value="{{ cmp.imp.already }}"><span style="font-size:11px;color:#6F6A62;">{{ cmp.imp.already }}</span></sc-if>
+                <sc-if value="{{ cmp.imp.already }}"><span style="font-size:12px;color:#6F6A62;">{{ cmp.imp.already }}</span></sc-if>
                 <sc-if value="{{ cmp.imp.error }}"><div style="font-size:12px;color:#B03A31;font-weight:600;">{{ cmp.imp.error }}</div></sc-if>
                 <div class="ck-impbar" style="display:flex;flex-direction:column;gap:8px;background:#fff;border-top:1px solid #EFEBE4;padding-top:12px;">
                   <sc-if value="{{ cmp.imp.why }}"><span role="status" style="font-size:13px;font-weight:600;color:#7A4F08;line-height:1.4;">{{ cmp.imp.why }}</span></sc-if>
@@ -1610,16 +1624,16 @@
             <section style="padding:16px 18px;border-radius:18px;background:#fff;border:1px solid #EAE5DD;display:flex;flex-direction:column;gap:12px;">
               <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                 <h2 style="margin:0;font-size:15px;font-weight:800;">What this need compares</h2>
-                <span style="font-size:11px;color:#6F6A62;">"Better" only decides which value gets the green tint. Nothing is scored.</span>
+                <span style="font-size:12px;color:#6F6A62;">"Better" only decides which value gets the green tint. Nothing is scored.</span>
               </div>
               <div style="display:flex;flex-direction:column;">
                 <sc-for list="{{ cmp.fieldRows }}" as="f" hint-placeholder-count="5">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #F2EEE7;">
                     <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                       <span style="font-size:13px;font-weight:700;">{{ f.label }}</span>
-                      <span style="font-size:11px;color:#6F6A62;">{{ f.meta }}</span>
+                      <span style="font-size:12px;color:#6F6A62;">{{ f.meta }}</span>
                     </span>
-                    <button onClick="{{ f.remove }}" aria-label="Remove field" title="Remove field" style="width:28px;height:28px;flex-shrink:0;border-radius:8px;border:1px solid #EAE5DD;background:#fff;color:#8C877E;cursor:pointer;font-size:14px;" style-hover="border-color:#C2453B;color:#C2453B;">×</button>
+                    <button onClick="{{ f.remove }}" aria-label="Remove field" title="Remove field" style="width:28px;height:28px;flex-shrink:0;border-radius:8px;border:1px solid #EAE5DD;background:#fff;color:#6F6A62;cursor:pointer;font-size:14px;" style-hover="border-color:#C2453B;color:#C2453B;">×</button>
                   </div>
                 </sc-for>
               </div>
@@ -1630,11 +1644,11 @@
                   <input value="{{ cmp.nf.unit }}" onChange="{{ cmp.nf.onUnit }}" placeholder="Unit (kg, cm…)" style="flex:1;min-width:110px;padding:9px 11px;border-radius:10px;border:1px solid #DDD7CE;background:#fff;font-size:16px;color:#1C1A17;outline:none;" />
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                  <span style="font-size:11px;color:#6F6A62;width:44px;">Type</span>
+                  <span style="font-size:12px;color:#6F6A62;width:44px;">Type</span>
                   <sc-for list="{{ cmp.nf.kinds }}" as="k" hint-placeholder-count="4"><button onClick="{{ k.go }}" style="{{ k.style }}">{{ k.label }}</button></sc-for>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                  <span style="font-size:11px;color:#6F6A62;width:44px;">Better</span>
+                  <span style="font-size:12px;color:#6F6A62;width:44px;">Better</span>
                   <sc-for list="{{ cmp.nf.betters }}" as="b" hint-placeholder-count="3"><button onClick="{{ b.go }}" style="{{ b.style }}">{{ b.label }}</button></sc-for>
                 </div>
                 <sc-if value="{{ cmp.nf.isChoice }}">
@@ -1660,7 +1674,7 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #F2EEE7;">
                   <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                     <a href="{{ x.url }}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:600;line-height:1.4;color:#1C1A17;text-decoration:none;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">{{ x.name }}</a>
-                    <span style="font-size:11px;color:#6F6A62;">{{ x.meta }}</span>
+                    <span style="font-size:12px;color:#6F6A62;">{{ x.meta }}</span>
                   </span>
                   <button onClick="{{ x.go }}" aria-label="{{ x.aria }}" style="{{ x.style }}">{{ x.label }}</button>
                 </div>
@@ -1686,7 +1700,7 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #F2EEE7;">
                   <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                     <span style="font-size:12px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">{{ x.name }}</span>
-                    <span style="font-size:11px;color:#6F6A62;">{{ x.meta }}</span>
+                    <span style="font-size:12px;color:#6F6A62;">{{ x.meta }}</span>
                   </span>
                   <button onClick="{{ x.go }}" style="flex-shrink:0;padding:7px 12px;border-radius:10px;border:0;background:#0E6B4E;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Watch this</button>
                 </div>
@@ -1697,13 +1711,13 @@
                 <button onClick="{{ cmp.watchPanel.addUrl }}" style="{{ cmp.watchPanel.addUrlStyle }}">Watch link</button>
               </div>
               <sc-if value="{{ cmp.watchPanel.trackedTitle }}">
-                <span style="font-size:11px;font-weight:700;color:#6F6A62;margin-top:4px;">{{ cmp.watchPanel.trackedTitle }}</span>
+                <span style="font-size:12px;font-weight:700;color:#6F6A62;margin-top:4px;">{{ cmp.watchPanel.trackedTitle }}</span>
                 <sc-for list="{{ cmp.watchPanel.tracked }}" as="t" hint-placeholder-count="3">
                   <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #F2EEE7;">
                     <span style="{{ t.pill }}">{{ t.label }}</span>
                     <span style="display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;">
                       <span style="font-size:12px;font-weight:600;">{{ t.name }}</span>
-                      <span style="font-size:11px;color:#6F6A62;">{{ t.meta }}</span>
+                      <span style="font-size:12px;color:#6F6A62;">{{ t.meta }}</span>
                     </span>
                     <button onClick="{{ t.go }}" style="flex-shrink:0;padding:7px 12px;border-radius:10px;border:1px solid #DDD7CE;background:#fff;color:#1C1A17;font-size:12px;font-weight:700;cursor:pointer;">Link</button>
                   </div>
@@ -1720,21 +1734,21 @@
               <h2 style="margin:0;font-size:16px;font-weight:800;">{{ cmp.ed.title }}</h2>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;">
                 <sc-for list="{{ cmp.ed.texts }}" as="t" hint-placeholder-count="4">
-                  <label style="display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:#6F6A62;">{{ t.label }}
+                  <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#6F6A62;">{{ t.label }}
                     <input value="{{ t.value }}" onChange="{{ t.onChange }}" placeholder="{{ t.placeholder }}" style="padding:9px 11px;border-radius:10px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;" />
                   </label>
                 </sc-for>
               </div>
 
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <span style="font-size:11px;font-weight:700;color:#6F6A62;">Where you can buy it</span>
+                <span style="font-size:12px;font-weight:700;color:#6F6A62;">Where you can buy it</span>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <sc-for list="{{ cmp.ed.sources }}" as="s" hint-placeholder-count="2"><button onClick="{{ s.go }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
                 </div>
                 <sc-if value="{{ cmp.ed.isShop }}">
                   <input list="chatak-cmp-shops" value="{{ cmp.ed.shop }}" onChange="{{ cmp.ed.onShop }}" placeholder="Shop, as named in Cost" style="padding:9px 11px;border-radius:10px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;" />
                   <datalist id="chatak-cmp-shops"><sc-for list="{{ cmp.shopOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.name }}"></option></sc-for></datalist>
-                  <span style="font-size:11px;color:#6F6A62;">{{ cmp.ed.shopNote }}</span>
+                  <span style="font-size:12px;color:#6F6A62;">{{ cmp.ed.shopNote }}</span>
                 </sc-if>
                 <sc-if value="{{ cmp.ed.isOnline }}">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1744,12 +1758,12 @@
                     <input value="{{ cmp.ed.seller }}" onChange="{{ cmp.ed.onSeller }}" placeholder="Seller, e.g. ANA Mall or the maker's site" style="padding:9px 11px;border-radius:10px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;" />
                   </sc-if>
                   <input value="{{ cmp.ed.url }}" onChange="{{ cmp.ed.onUrl }}" placeholder="Product page link (optional, https://…)" inputMode="url" style="padding:9px 11px;border-radius:10px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;font-family:'IBM Plex Mono',monospace;" />
-                  <span style="font-size:11px;color:#6F6A62;">Read the listing and type what it says. Nothing is fetched from the shop, and its images are not stored. The link can wait until you have found the page.</span>
+                  <span style="font-size:12px;color:#6F6A62;">Read the listing and type what it says. Nothing is fetched from the shop, and its images are not stored. The link can wait until you have found the page.</span>
                 </sc-if>
               </div>
 
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <span style="font-size:11px;font-weight:700;color:#6F6A62;">Pack size (always required)</span>
+                <span style="font-size:12px;font-weight:700;color:#6F6A62;">Pack size (always required)</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   <input value="{{ cmp.ed.qty }}" onChange="{{ cmp.ed.onQty }}" inputMode="decimal" aria-label="Pack quantity" style="width:90px;padding:9px 11px;border-radius:10px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;font-family:'IBM Plex Mono',monospace;" />
                   <sc-for list="{{ cmp.ed.units }}" as="u" hint-placeholder-count="6"><button onClick="{{ u.go }}" style="{{ u.style }}">{{ u.label }}</button></sc-for>
@@ -1761,18 +1775,18 @@
               </sc-if>
               <sc-if value="{{ cmp.ed.moveOpen }}">
                 <div style="display:flex;flex-direction:column;gap:8px;">
-                  <span style="font-size:11px;font-weight:700;color:#6F6A62;">Need</span>
+                  <span style="font-size:12px;font-weight:700;color:#6F6A62;">Need</span>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ cmp.ed.needs }}" as="n" hint-placeholder-count="4"><button onClick="{{ n.go }}" style="{{ n.style }}">{{ n.label }}</button></sc-for></div>
-                  <span style="font-size:11px;color:#6F6A62;">{{ cmp.ed.moveNote }}</span>
+                  <span style="font-size:12px;color:#6F6A62;">{{ cmp.ed.moveNote }}</span>
                 </div>
               </sc-if>
 
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <span style="font-size:11px;font-weight:700;color:#6F6A62;">Specs</span>
+                <span style="font-size:12px;font-weight:700;color:#6F6A62;">Specs</span>
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px;">
                   <sc-for list="{{ cmp.ed.specs }}" as="e" hint-placeholder-count="5">
                     <div style="display:flex;flex-direction:column;gap:5px;">
-                      <span style="font-size:11px;font-weight:700;color:#4A443C;">{{ e.label }}</span>
+                      <span style="font-size:12px;font-weight:700;color:#4A443C;">{{ e.label }}</span>
                       <sc-if value="{{ e.isInput }}">
                         <input value="{{ e.value }}" onChange="{{ e.onChange }}" inputMode="{{ e.mode }}" placeholder="{{ e.placeholder }}" style="padding:8px 10px;border-radius:10px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;" />
                       </sc-if>
@@ -1786,14 +1800,14 @@
               </div>
 
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <span style="font-size:11px;font-weight:700;color:#6F6A62;">Status</span>
+                <span style="font-size:12px;font-weight:700;color:#6F6A62;">Status</span>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ cmp.ed.statuses }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.go }}" style="{{ s.style }}">{{ s.label }}</button></sc-for></div>
                 <input value="{{ cmp.ed.verdict }}" onChange="{{ cmp.ed.onVerdict }}" maxLength="200" placeholder="Short verdict, e.g. Sturdy but heavy" style="padding:9px 11px;border-radius:10px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;" />
                 <textarea value="{{ cmp.ed.notes }}" onChange="{{ cmp.ed.onNotes }}" rows="2" placeholder="Notes" style="padding:9px 11px;border-radius:10px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;font-family:inherit;resize:vertical;"></textarea>
               </div>
 
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <span style="font-size:11px;font-weight:700;color:#6F6A62;">Photos</span>
+                <span style="font-size:12px;font-weight:700;color:#6F6A62;">Photos</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   <sc-for list="{{ cmp.ed.photos }}" as="ph" hint-placeholder-count="2">
                     <div style="{{ ph.style }}" onClick="{{ ph.open }}" role="img" aria-label="{{ ph.label }}" title="{{ ph.label }}">
@@ -1805,7 +1819,7 @@
                     <input type="file" accept="image/*" multiple="{{ cmp.ed.multi }}" onChange="{{ cmp.ed.onPhotos }}" disabled="{{ cmp.ed.photoBusy }}" aria-label="Add photos" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" />
                   </label>
                 </div>
-                <span style="font-size:11px;color:#6F6A62;line-height:1.45;">{{ cmp.ed.photoHint }}</span>
+                <span style="font-size:12px;color:#6F6A62;line-height:1.45;">{{ cmp.ed.photoHint }}</span>
               </div>
 
               <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#FBFAF7;border:1px solid #F0ECE4;">
@@ -1814,9 +1828,9 @@
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #F0ECE4;">
                     <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                       <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;">{{ p.main }}</span>
-                      <span style="font-size:11px;color:#6F6A62;">{{ p.sub }}</span>
+                      <span style="font-size:12px;color:#6F6A62;">{{ p.sub }}</span>
                     </span>
-                    <sc-if value="{{ p.remove }}"><button onClick="{{ p.remove }}" aria-label="Delete price" title="Delete this price" style="width:26px;height:26px;flex-shrink:0;border-radius:8px;border:1px solid #EAE5DD;background:#fff;color:#8C877E;cursor:pointer;">×</button></sc-if>
+                    <sc-if value="{{ p.remove }}"><button onClick="{{ p.remove }}" aria-label="Delete price" title="Delete this price" style="width:26px;height:26px;flex-shrink:0;border-radius:8px;border:1px solid #EAE5DD;background:#fff;color:#6F6A62;cursor:pointer;">×</button></sc-if>
                   </div>
                 </sc-for>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1832,7 +1846,7 @@
                 <sc-if value="{{ cmp.ed.np.isMember }}">
                   <input value="{{ cmp.ed.np.program }}" onChange="{{ cmp.ed.np.onProgram }}" placeholder="Card or programme, e.g. majica" style="padding:8px 10px;border-radius:10px;border:1px solid #DDD7CE;background:#fff;font-size:16px;color:#1C1A17;outline:none;" />
                 </sc-if>
-                <span style="font-size:11px;color:#6F6A62;">{{ cmp.ed.np.hint }}</span>
+                <span style="font-size:12px;color:#6F6A62;">{{ cmp.ed.np.hint }}</span>
                 <sc-if value="{{ cmp.ed.np.add }}"><button onClick="{{ cmp.ed.np.add }}" style="{{ cmp.ed.np.addStyle }}">Add price</button></sc-if>
               </div>
 
@@ -1849,12 +1863,12 @@
           <sc-if value="{{ cmp.inCat }}">
             <div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #EAE5DD;">
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                <span style="font-size:11px;font-weight:700;color:#6F6A62;margin-right:2px;">Sort</span>
+                <span style="font-size:12px;font-weight:700;color:#6F6A62;margin-right:2px;">Sort</span>
                 <sc-for list="{{ cmp.sorts }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.go }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
                 <button onClick="{{ cmp.flipDir }}" aria-label="Reverse order" style="padding:6px 10px;border-radius:999px;border:1px solid #DDD7CE;background:#fff;color:#4A443C;font-size:12px;font-weight:700;cursor:pointer;">{{ cmp.dirLabel }}</button>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                <span style="font-size:11px;font-weight:700;color:#6F6A62;margin-right:2px;">Show</span>
+                <span style="font-size:12px;font-weight:700;color:#6F6A62;margin-right:2px;">Show</span>
                 <sc-for list="{{ cmp.sources }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.go }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
                 <span style="width:4px;"></span>
                 <sc-for list="{{ cmp.statusFilters }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.go }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
@@ -1862,11 +1876,11 @@
               </div>
               <sc-if value="{{ cmp.moreOpen }}">
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding-top:8px;border-top:1px solid #F2EEE7;">
-                  <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#6F6A62;">Max price (incl. tax)
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#6F6A62;">Max price (incl. tax)
                     <input value="{{ cmp.maxPrice }}" onChange="{{ cmp.onMaxPrice }}" inputMode="numeric" placeholder="¥" style="width:120px;padding:7px 9px;border-radius:9px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;font-family:'IBM Plex Mono',monospace;" />
                   </label>
                   <sc-for list="{{ cmp.mins }}" as="m" hint-placeholder-count="3">
-                    <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#6F6A62;">{{ m.label }}
+                    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#6F6A62;">{{ m.label }}
                       <input value="{{ m.value }}" onChange="{{ m.onChange }}" inputMode="decimal" placeholder="min" style="width:90px;padding:7px 9px;border-radius:9px;border:1px solid #DDD7CE;background:#FBFAF7;font-size:16px;color:#1C1A17;outline:none;font-family:'IBM Plex Mono',monospace;" />
                     </label>
                   </sc-for>
@@ -1892,24 +1906,24 @@
               <sc-for list="{{ cmp.cards }}" as="r" hint-placeholder-count="4">
                 <article style="{{ r.cardStyle }}">
                   <div style="{{ r.photoStyle }}">
-                    <sc-if value="{{ r.photoText }}"><span style="font-size:11px;color:#6F6A62;font-weight:600;text-align:center;padding:0 16px;">{{ r.photoText }}</span></sc-if>
-                    <sc-if value="{{ r.photoOpen }}"><button onClick="{{ r.photoOpen }}" style="margin-top:auto;margin-bottom:10px;align-self:flex-end;margin-right:10px;padding:5px 10px;border-radius:999px;border:0;background:rgba(28,26,23,0.66);color:#fff;font-size:11px;font-weight:700;cursor:pointer;">{{ r.photoCount }}</button></sc-if>
+                    <sc-if value="{{ r.photoText }}"><span style="font-size:12px;color:#6F6A62;font-weight:600;text-align:center;padding:0 16px;">{{ r.photoText }}</span></sc-if>
+                    <sc-if value="{{ r.photoOpen }}"><button onClick="{{ r.photoOpen }}" style="margin-top:auto;margin-bottom:10px;align-self:flex-end;margin-right:10px;padding:5px 10px;border-radius:999px;border:0;background:rgba(28,26,23,0.66);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">{{ r.photoCount }}</button></sc-if>
                     <sc-if value="{{ r.url }}"><a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#0F6B4F;">{{ r.urlLabel }}</a></sc-if>
                   </div>
                   <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;">
                     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
                       <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                         <span style="font-size:14px;font-weight:700;line-height:1.35;">{{ r.name }}</span>
-                        <span style="font-size:11px;color:#6F6A62;">{{ r.byline }}</span>
+                        <span style="font-size:12px;color:#6F6A62;">{{ r.byline }}</span>
                       </span>
                       <sc-if value="{{ r.statusLabel }}"><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span></sc-if>
                     </div>
                     <div style="display:flex;flex-direction:column;gap:3px;">
                       <span style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
                         <span style="font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:600;letter-spacing:-0.01em;">{{ r.price }}</span>
-                        <sc-if value="{{ r.member }}"><span style="padding:2px 8px;border-radius:999px;background:#FBEFD9;color:#7A4F08;font-size:11px;font-weight:700;">{{ r.member }}</span></sc-if>
+                        <sc-if value="{{ r.member }}"><span style="padding:2px 8px;border-radius:999px;background:#FBEFD9;color:#7A4F08;font-size:12px;font-weight:700;">{{ r.member }}</span></sc-if>
                       </span>
-                      <span style="font-size:11px;color:#6F6A62;">{{ r.priceNote }}</span>
+                      <span style="font-size:12px;color:#6F6A62;">{{ r.priceNote }}</span>
                     </div>
                     <div style="{{ r.payStyle }}">
                       <span style="font-weight:700;">{{ r.payText }}</span>
@@ -1919,22 +1933,22 @@
                       <sc-for list="{{ r.specs }}" as="s" hint-placeholder-count="5">
                         <div style="{{ s.style }}"><span style="color:#6F6A62;">{{ s.label }}</span><span style="{{ s.valueStyle }}">{{ s.value }}</span></div>
                       </sc-for>
-                      <sc-if value="{{ r.missing }}"><span style="font-size:11px;color:#8C877E;padding:4px 6px 0;">{{ r.missing }}</span></sc-if>
+                      <sc-if value="{{ r.missing }}"><span style="font-size:12px;color:#6F6A62;padding:4px 6px 0;">{{ r.missing }}</span></sc-if>
                     </div>
                     <sc-if value="{{ r.watch }}">
                       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;border:1px solid #F0ECE4;">
                         <sc-if value="{{ r.watch.pill }}"><span style="{{ r.watch.pill }}">{{ r.watch.label }}</span></sc-if>
-                        <span style="font-size:11px;color:#4A443C;flex:1;min-width:0;">{{ r.watch.text }}</span>
-                        <sc-if value="{{ r.watch.open }}"><button onClick="{{ r.watch.open }}" style="padding:0;border:0;background:none;color:#0F6B4F;font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Price history</button></sc-if>
+                        <span style="font-size:12px;color:#4A443C;flex:1;min-width:0;">{{ r.watch.text }}</span>
+                        <sc-if value="{{ r.watch.open }}"><button onClick="{{ r.watch.open }}" style="padding:0;border:0;background:none;color:#0F6B4F;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">Price history</button></sc-if>
                       </div>
                     </sc-if>
                     <sc-if value="{{ r.verdict }}"><span style="font-size:12px;font-weight:600;color:#1C1A17;">"{{ r.verdict }}"</span></sc-if>
-                    <sc-if value="{{ r.notes }}"><span style="font-size:11px;color:#6F6A62;line-height:1.45;">{{ r.notes }}</span></sc-if>
+                    <sc-if value="{{ r.notes }}"><span style="font-size:12px;color:#6F6A62;line-height:1.45;">{{ r.notes }}</span></sc-if>
                     <div style="display:flex;gap:8px;">
                       <button onClick="{{ r.edit }}" style="padding:8px 14px;border-radius:10px;border:1px solid #DDD7CE;background:#fff;color:#1C1A17;font-size:12px;font-weight:700;cursor:pointer;">Edit</button>
                       <button onClick="{{ r.shortlist }}" style="{{ r.shortlistStyle }}">{{ r.shortlistLabel }}</button>
                       <sc-if value="{{ r.canWatch }}"><button onClick="{{ r.startWatch }}" style="padding:8px 14px;border-radius:10px;border:1px solid #DDD7CE;background:#fff;color:#4A443C;font-size:12px;font-weight:700;cursor:pointer;">Watch price</button></sc-if>
-                      <sc-if value="{{ r.unwatch }}"><button onClick="{{ r.unwatch }}" style="padding:8px 4px;border:0;background:none;color:#8C877E;font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Stop watching</button></sc-if>
+                      <sc-if value="{{ r.unwatch }}"><button onClick="{{ r.unwatch }}" style="padding:8px 4px;border:0;background:none;color:#6F6A62;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">Stop watching</button></sc-if>
                     </div>
                     <sc-if value="{{ r.wishText }}"><span style="{{ r.wishStyle }}">{{ r.wishText }}</span></sc-if>
                     <sc-if value="{{ r.wishConfirm }}">
@@ -1963,13 +1977,13 @@
                     <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="4">
                       <div style="{{ c.style }}">
                         <span>{{ c.text }}</span>
-                        <sc-if value="{{ c.sub }}"><span style="font-size:10px;color:#8C877E;font-weight:600;">{{ c.sub }}</span></sc-if>
-                        <sc-if value="{{ c.edit }}"><button onClick="{{ c.edit }}" style="align-self:flex-start;padding:0;border:0;background:none;color:#0F6B4F;font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Edit</button></sc-if>
+                        <sc-if value="{{ c.sub }}"><span style="font-size:12px;color:#6F6A62;font-weight:600;">{{ c.sub }}</span></sc-if>
+                        <sc-if value="{{ c.edit }}"><button onClick="{{ c.edit }}" style="align-self:flex-start;padding:0;border:0;background:none;color:#0F6B4F;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">Edit</button></sc-if>
                         <sc-if value="{{ c.thumbStyle }}"><button onClick="{{ c.open }}" aria-label="{{ c.thumbLabel }}" title="{{ c.thumbLabel }}" style="{{ c.thumbStyle }}"></button></sc-if>
-                        <sc-if value="{{ c.thumbCount }}"><span style="font-size:10px;color:#8C877E;font-weight:600;">{{ c.thumbCount }}</span></sc-if>
+                        <sc-if value="{{ c.thumbCount }}"><span style="font-size:12px;color:#6F6A62;font-weight:600;">{{ c.thumbCount }}</span></sc-if>
                         <sc-if value="{{ c.acts }}">
                           <sc-if value="{{ c.pill }}"><span style="{{ c.pill }}">{{ c.pillLabel }}</span></sc-if>
-                          <sc-if value="{{ c.note }}"><span style="font-size:10px;color:#6F6A62;font-weight:600;line-height:1.4;">{{ c.note }}</span></sc-if>
+                          <sc-if value="{{ c.note }}"><span style="font-size:12px;color:#6F6A62;font-weight:600;line-height:1.4;">{{ c.note }}</span></sc-if>
                           <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;">
                             <sc-for list="{{ c.acts }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.go }}" style="{{ a.style }}">{{ a.label }}</button></sc-for>
                           </div>
@@ -1983,7 +1997,7 @@
           </sc-if>
 
           <sc-if value="{{ cmp.footnote }}">
-            <span style="font-size:11px;color:#6F6A62;line-height:1.5;">{{ cmp.footnote }}</span>
+            <span style="font-size:12px;color:#6F6A62;line-height:1.5;">{{ cmp.footnote }}</span>
           </sc-if>
 
           <!-- photo viewer -->
@@ -2025,7 +2039,7 @@
                 <div class="ck-setrow" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #F5F2EC;">
                   <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
                     <span style="font-size:13px;font-weight:600;">{{ r.label }}</span>
-                    <span style="font-size:11px;color:#6F6A62;">{{ r.note }}</span>
+                    <span style="font-size:12px;color:#6F6A62;">{{ r.note }}</span>
                   </div>
                   <sc-if value="{{ r.isToggle }}">
                     <button onClick="{{ r.toggle }}" style="{{ r.switchStyle }}"><span style="{{ r.knobStyle }}"></span></button>
@@ -2075,11 +2089,11 @@
       <sc-if value="{{ isOnboarding }}">
         <div style="max-width:720px;margin:32px auto 0;display:flex;flex-direction:column;gap:22px;align-items:center;text-align:center;">
           <div class="ck-onboard" style="width:100%;padding:38px 34px;border-radius:26px;background:#fff;border:1px solid #EAE5DD;display:flex;flex-direction:column;gap:20px;align-items:center;">
-            <span style="padding:6px 13px;border-radius:999px;background:#F1EDE6;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6F6A62;">Step {{ onboardStepLabel }}</span>
+            <span style="padding:6px 13px;border-radius:999px;background:#F1EDE6;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6F6A62;">Step {{ onboardStepLabel }}</span>
             <h1 style="margin:0;font-size:29px;font-weight:800;letter-spacing:-0.025em;line-height:1.2;max-width:19ch;text-wrap:pretty;">{{ onboard.title }}</h1>
             <p style="margin:0;font-size:15px;line-height:1.6;color:#6F6A62;max-width:48ch;text-wrap:pretty;">{{ onboard.body }}</p>
             <div style="width:100%;height:190px;border-radius:18px;background-image:repeating-linear-gradient(135deg,#F1EDE6 0 9px,#F8F5F0 9px 18px);border:1px solid #EFEAE2;display:flex;align-items:center;justify-content:center;">
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6F6A62;letter-spacing:0.05em;">{{ onboard.shot }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6F6A62;letter-spacing:0.05em;">{{ onboard.shot }}</span>
             </div>
             <div style="display:flex;gap:7px;">
               <sc-for list="{{ onboardDots }}" as="d" hint-placeholder-count="3">
@@ -2199,7 +2213,7 @@ class Component extends DCLogic {
   }
   pill(v) {
     const c = { buy: ['#E3F3EC', '#0F6B4F'], wait: ['#FBE7E4', '#B03A31'], watch: ['#FBEFD9', '#96620A'] }[v];
-    return 'padding:5px 11px;border-radius:999px;background:' + c[0] + ';color:' + c[1] + ';font-size:10px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;';
+    return 'padding:5px 11px;border-radius:999px;background:' + c[0] + ';color:' + c[1] + ';font-size:12px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;';
   }
   // Fill token: white text sits on these (verdict light block, bars, chips).
   vcolor(v) { return { buy: '#0E6B4E', wait: '#C2453B', watch: '#96620A' }[v]; }
@@ -3000,7 +3014,7 @@ class Component extends DCLogic {
     const chip = (on) => 'display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;border:1px solid ' + (on ? '#0E6B4E' : '#E2DCD2') + ';background:' + (on ? '#0E6B4E' : '#fff') + ';color:' + (on ? '#fff' : '#3A362F') + ';';
     const setNS = (patch) => this.setState({ mxNewShop: { ...this.state.mxNewShop, ...patch }, mxError: null });
     const setArea = (area) => this.setState({ mxNewShop: { ...this.state.mxNewShop, area, cat: '' }, mxAreaManual: true, mxGeo: null, mxError: null });
-    const count = (n, on) => ({ n: String(n), nStyle: 'font-size:11px;font-weight:600;opacity:' + (on ? '0.8' : '0.55') + ';' });
+    const count = (n, on) => ({ n: String(n), nStyle: 'font-size:12px;font-weight:600;opacity:' + (on ? '0.8' : '0.55') + ';' });
 
     const areaChips = [{ label: 'All areas', on: !NS.area, ...count(shops.length, !NS.area), pick: () => setArea('') }]
       .concat(areaList.map((a) => { const on = NS.area === a.id; return { label: a.name, on, ...count(shops.filter((s) => s.area === a.id).length, on), pick: () => setArea(a.id) }; }));
@@ -4116,7 +4130,7 @@ class Component extends DCLogic {
         return {
           name:c.name,
           stateLabel: selected ? selected[1] : '',
-          stateStyle: 'font-size:10px;font-weight:700;border-radius:9px;white-space:nowrap;padding:' + (selected ? '4px 7px' : '0') + ';background:' + (selected ? selected[2] : 'transparent') + ';color:' + (selected ? selected[3] : 'inherit') + ';',
+          stateStyle: 'font-size:12px;font-weight:700;border-radius:9px;white-space:nowrap;padding:' + (selected ? '4px 7px' : '0') + ';background:' + (selected ? selected[2] : 'transparent') + ';color:' + (selected ? selected[3] : 'inherit') + ';',
           cardStyle: 'padding:18px;border-radius:20px;background:#fff;border:1px solid ' + (status === 'priority' ? '#CDB054' : '#EAE5DD') + ';display:flex;flex-direction:column;gap:8px;min-height:160px;',
           count:v.all.length ? v.all.length + (v.all.length === 1 ? ' option' : ' options') + ' · ' + v.fields.length + ' fields' : 'No options yet · ' + v.fields.length + ' fields',
           range:ps.length ? C.yen(Math.min(...ps)) + (ps.length > 1 ? ' – ' + C.yen(Math.max(...ps)) : '') + ' incl. tax' : '—',
@@ -4125,7 +4139,7 @@ class Component extends DCLogic {
             label, active:status === id, disabled:S.cmpBusy,
             aria:(status === id ? 'Clear ' : 'Mark ') + c.name + ' ' + label,
             go:() => this.cmpSetNeedStatus(c,id),
-            style:'padding:5px 7px;border-radius:8px;border:1px solid ' + (status === id ? fg : '#EAE5DD') + ';background:' + (status === id ? bg : '#fff') + ';color:' + (status === id ? fg : '#6F6A62') + ';font-size:10px;font-weight:700;cursor:pointer;'
+            style:'padding:5px 7px;border-radius:8px;border:1px solid ' + (status === id ? fg : '#EAE5DD') + ';background:' + (status === id ? bg : '#fff') + ';color:' + (status === id ? fg : '#6F6A62') + ';font-size:12px;font-weight:700;cursor:pointer;'
           })),
           open:() => this.setState({ cmpCat:c.id, cmpEdit:null, cmpWatch:null, cmpAdd:null, cmpFieldsOpen:false, cmpError:null, cmpInfo:null, cmpSort:'price', cmpDir:'asc',
             cmpFilters:{ maxPrice:'', statuses:[], source:'all', mustHave:[], min:{} }, cmpConfirmArchive:false })
@@ -4176,8 +4190,8 @@ class Component extends DCLogic {
     const setF = (patch) => this.setState({ cmpFilters: { ...F, ...patch } });
     const toggleIn = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : list.concat([x]));
     const statusWord = { considering: '', shortlisted: 'Shortlisted', bought: 'Bought', rejected: 'Rejected' };
-    const statusStyle = (st) => 'padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;' +
-      ({ shortlisted: 'background:#E3F3EC;color:#0F6B4F;', bought: 'background:#1C1A17;color:#fff;', rejected: 'background:#F1EDE6;color:#8C877E;' }[st] || '');
+    const statusStyle = (st) => 'padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;' +
+      ({ shortlisted: 'background:#E3F3EC;color:#0F6B4F;', bought: 'background:#1C1A17;color:#fff;', rejected: 'background:#F1EDE6;color:#6F6A62;' }[st] || '');
     const priceNote = (r) => !r.lead ? 'No price recorded yet'
       : (r.lead.tax_basis === 'excl' ? 'incl. tax (tag ' + C.yen(r.lead.price) + ' + tax)' : 'incl. tax') + ' · ' + this.cmpShopLabel(r.lead) + ' · ' + r.lead.seen_on
         + (r.shopCount > 1 ? ' · cheapest of ' + r.shopCount + ' shops' : '');
@@ -4221,7 +4235,7 @@ class Component extends DCLogic {
         url: online && r.url ? r.url : null, urlLabel: 'Open on ' + (store ? store.name : r.shop_name || 'the shop site') + ' ↗',
         price: r.lead ? C.yen(r.lead.price_incl) : '—', member: memberText(r), priceNote: priceNote(r),
         payText: pay.text, payDiffs: pay.diffs,
-        payStyle: 'display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:#FBFAF7;border:1px solid #F0ECE4;font-size:11px;line-height:1.45;color:#4A443C;' + (pay.text ? '' : 'display:none;'),
+        payStyle: 'display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:#FBFAF7;border:1px solid #F0ECE4;font-size:12px;line-height:1.45;color:#4A443C;' + (pay.text ? '' : 'display:none;'),
         specs: fields.filter((f) => r.specs && r.specs[f.key] !== undefined && r.specs[f.key] !== null && r.specs[f.key] !== '').map((f) => {
           const best = v.best[f.key] && v.best[f.key].has(r.id);
           return { label: f.label, value: C.fmtVal(f, r.specs ? r.specs[f.key] : null),
@@ -4242,7 +4256,7 @@ class Component extends DCLogic {
             : 'In Cost’s wishlist inbox · sent ' + day;
           const confirming = S.cmpWishConfirm === r.id;
           return {
-            wishText, wishStyle: 'font-size:11px;font-weight:700;padding:6px 10px;border-radius:9px;' + (sent && sent.status === 'logged' ? 'background:#E3F3EC;color:#0F6B4F;' : sent && sent.status === 'rejected' ? 'background:#F1EDE6;color:#6F6A62;' : 'background:#FBEFD9;color:#7A4F08;'),
+            wishText, wishStyle: 'font-size:12px;font-weight:700;padding:6px 10px;border-radius:9px;' + (sent && sent.status === 'logged' ? 'background:#E3F3EC;color:#0F6B4F;' : sent && sent.status === 'rejected' ? 'background:#F1EDE6;color:#6F6A62;' : 'background:#FBEFD9;color:#7A4F08;'),
             showWishBtn: (!sent || sent.status === 'rejected') && !confirming, wishLabel: sent && sent.status === 'rejected' ? 'Send again' : 'Send to wishlist',
             askWish: () => (r.lead ? this.setState({ cmpWishConfirm: r.id, cmpError: null }) : this.setState({ cmpError: 'Add a price first: Cost needs an amount for the wishlist.' })),
             wishConfirm: confirming ? 'Send ' + r.name + ' at ' + (r.lead ? C.yen(r.lead.price_incl) : '') + ' (' + (r.lead ? this.cmpShopLabel(r.lead) : '') + ') to Cost’s wishlist?' : '',
@@ -4261,10 +4275,10 @@ class Component extends DCLogic {
     // Table: options as columns, so each parameter lines up across them.
     const cols = '170px repeat(' + Math.max(1, v.rows.length) + ', minmax(130px, 1fr))';
     const rowStyle = (head) => 'display:grid;grid-template-columns:' + cols + ';border-bottom:1px solid #F2EEE7;' + (head ? 'background:#FBFAF7;' : '');
-    const headCell = (head) => 'position:sticky;left:0;z-index:1;padding:10px 14px;font-size:11px;font-weight:700;color:#6F6A62;display:flex;align-items:center;background:' + (head ? '#FBFAF7' : '#fff') + ';border-right:1px solid #F2EEE7;';
+    const headCell = (head) => 'position:sticky;left:0;z-index:1;padding:10px 14px;font-size:12px;font-weight:700;color:#6F6A62;display:flex;align-items:center;background:' + (head ? '#FBFAF7' : '#fff') + ';border-right:1px solid #F2EEE7;';
     const cell = (extra) => 'display:flex;flex-direction:column;gap:3px;justify-content:center;padding:10px 12px;font-size:12px;border-left:1px solid #F2EEE7;min-width:0;' + (extra || '');
     // The same actions as the cards, so the table (the desktop default) is not read-only.
-    const actBtn = (strong) => 'padding:5px 9px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;' +
+    const actBtn = (strong) => 'padding:5px 9px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;' +
       (strong ? 'border:0;background:#0E6B4E;color:#fff;' : 'border:1px solid #DDD7CE;background:#fff;color:#4A443C;');
     const actionCells = cards.map((k) => {
       const acts = k.wishConfirm
@@ -4289,7 +4303,7 @@ class Component extends DCLogic {
       { label: 'Actions', cells: actionCells },
       { label: 'Price (incl. tax)', cells: v.rows.map((r) => ({ text: r.lead ? C.yen(r.lead.price_incl) : '—', sub: r.lead ? this.cmpShopLabel(r.lead) + (r.lead.tax_basis === 'excl' ? ' · tag ' + C.yen(r.lead.price) + ' + tax' : '') : '', style: cell("font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;") })) },
       { label: 'Member price', cells: v.rows.map((r) => ({ text: r.member ? C.yen(r.member.price_incl) : '—', sub: r.member ? r.member.member_program : '', style: cell("font-family:'IBM Plex Mono',monospace;") })) },
-      { label: 'Pay more, get what', cells: v.rows.map((r) => { const p = payFor(r); return { text: p.text || '—', sub: p.diffs, style: cell('font-size:11px;') }; }) },
+      { label: 'Pay more, get what', cells: v.rows.map((r) => { const p = payFor(r); return { text: p.text || '—', sub: p.diffs, style: cell('font-size:12px;') }; }) },
       ...(v.rows.some((r) => r.product_id) ? [{ label: 'Price watch', cells: v.rows.map((r) => {
         const w = watchOf(r);
         return { text: w ? (w.label || 'Watching') : '—', sub: w ? w.text : '', style: cell(w && w.label ? 'font-weight:700;' : '') };
@@ -4565,7 +4579,7 @@ class Component extends DCLogic {
         name: s.name, fav: !!s.fav, orphan: !!s.orphan, open,
         toggle: editable ? () => this.setState(open ? { mxOpen: null } : { mxOpen: s.name, mxFocus: null, mxDraft: {}, mxShelf: false }) : null,
         headStyle: 'position:sticky;left:0;z-index:1;padding:' + (phone ? '10px 10px' : '12px 16px') + ';border:0;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px;justify-content:center;min-width:0;background:' + (open ? '#F3F9F6' : '#fff') + ';cursor:' + (editable ? 'pointer' : 'default') + ';' + (open ? 'box-shadow:inset 3px 0 0 #0E6B4E;' : ''),
-        nameStyle: 'font-size:13px;font-weight:700;' + (s.orphan ? 'color:#8C877E;text-decoration:line-through;text-decoration-color:#C9C1B6;' : ''),
+        nameStyle: 'font-size:13px;font-weight:700;' + (s.orphan ? 'color:#6F6A62;text-decoration:line-through;text-decoration-color:#C9C1B6;' : ''),
         cells: items.map((it) => {
           const c = M.cells[this.mxKey(s.name, it.id)];
           const base = 'display:flex;flex-direction:column;justify-content:center;gap:3px;padding:' + (phone ? '10px 8px' : '11px 12px') + ';border-left:1px solid #F2EEE7;min-width:0;';
@@ -4577,7 +4591,7 @@ class Component extends DCLogic {
             sub: (d === 0 ? 'today' : d + 'd') + (c.shelf ? ' · shelf' : ''),
             style: base + (low ? 'background:#F0F8F4;' : ''),
             priceStyle: "font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;" + (low ? 'color:#0F6B4F;' : '') + (d >= staleDays ? 'opacity:0.45;' : ''),
-            subStyle: 'font-size:10px;font-weight:600;color:' + (isDue ? '#96620A' : '#8C877E') + ';'
+            subStyle: 'font-size:12px;font-weight:600;color:' + (isDue ? '#96620A' : '#6F6A62') + ';'
           };
         })
       };
@@ -4615,7 +4629,7 @@ class Component extends DCLogic {
         note: orphan ? 'Removed in Cost' : fav ? '★ Cost favourite' : '',
         toggle: () => this.mxSetPicks([name], !on),
         rowStyle: 'display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 14px;border:0;border-top:1px solid #F2EEE7;background:' + (on ? '#F3F9F6' : '#fff') + ';cursor:pointer;text-align:left;font:inherit;color:inherit;',
-        nameStyle: 'font-size:13px;font-weight:' + (on ? '700' : '600') + ';' + (orphan ? 'color:#8C877E;text-decoration:line-through;' : ''),
+        nameStyle: 'font-size:13px;font-weight:' + (on ? '700' : '600') + ';' + (orphan ? 'color:#6F6A62;text-decoration:line-through;' : ''),
         switchStyle: 'flex-shrink:0;width:38px;height:22px;border-radius:999px;padding:2px;display:flex;background:' + (on ? '#17916B' : '#DDD7CE') + ';justify-content:' + (on ? 'flex-end' : 'flex-start') + ';',
         knobStyle: 'width:18px;height:18px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,0.2);'
       };
@@ -4770,7 +4784,7 @@ class Component extends DCLogic {
       }) : [],
       shelfOpts: [[false, 'Paid'], [true, 'Shelf']].map(([v, label]) => ({
         label, go: () => this.setState({ mxShelf: v }),
-        style: 'padding:6px 10px;border-radius:8px;border:0;cursor:pointer;font-size:11px;font-weight:700;white-space:nowrap;' + (S.mxShelf === v ? 'background:#1C1A17;color:#fff;' : 'background:transparent;color:#6F6A62;')
+        style: 'padding:6px 10px;border-radius:8px;border:0;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;' + (S.mxShelf === v ? 'background:#1C1A17;color:#fff;' : 'background:transparent;color:#6F6A62;')
       })),
       closeRow: () => this.setState({ mxOpen: null, mxDraft: {} }),
       saveRow: () => this.mxSaveRow(),
@@ -4926,7 +4940,7 @@ class Component extends DCLogic {
       const bx = x(a), bw = Math.max(x(b) - bx, 8);
       bands.push({ x: bx, w: bw, fill: fakeHere ? 'rgba(194,69,59,0.08)' : 'rgba(23,145,107,0.07)' });
       if (bw > 42) {
-        const base = 'position:absolute;top:72px;font-size:10px;font-weight:700;white-space:nowrap;pointer-events:none;color:' + (fakeHere ? '#C2453B' : '#5E8E7C') + ';';
+        const base = 'position:absolute;top:72px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;color:' + (fakeHere ? '#C2453B' : '#5E8E7C') + ';';
         const lp = (bx + 5) / 9.2;
         bandLabels.push({
           label: fakeHere ? '⚑ ' + e.label : e.label,
@@ -4942,7 +4956,7 @@ class Component extends DCLogic {
       const v = min + ((max - min) * k) / 4;
       grid.push({
         y: y(v).toFixed(1), label: this.yen(v),
-        style: "position:absolute;left:0;width:52px;text-align:right;top:" + y(v).toFixed(1) + "px;transform:translateY(-50%);font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6F6A62;white-space:nowrap;pointer-events:none;"
+        style: "position:absolute;left:0;width:52px;text-align:right;top:" + y(v).toFixed(1) + "px;transform:translateY(-50%);font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6F6A62;white-space:nowrap;pointer-events:none;"
       });
     }
 
@@ -4953,7 +4967,7 @@ class Component extends DCLogic {
       const lp = x(i) / 9.2;
       xLabels.push({
         label: dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-        style: 'position:absolute;top:256px;font-size:11px;color:#6F6A62;white-space:nowrap;pointer-events:none;' +
+        style: 'position:absolute;top:256px;font-size:12px;color:#6F6A62;white-space:nowrap;pointer-events:none;' +
           (k === 0 ? 'left:0;' : k === 4 ? 'right:0;' : 'left:' + lp.toFixed(2) + '%;transform:translateX(-50%);')
       });
     }
@@ -5136,7 +5150,7 @@ class Component extends DCLogic {
       name: q.short, shotLabel: q.shot, open: this.open(q.id),
       currentText: this.yen(q.current),
       deltaText: (q.delta >= 0 ? '+' : '−') + (Math.round(Math.abs(q.delta) * 1000) / 10) + '%',
-      deltaStyle: 'font-size:11px;font-weight:700;color:' + (q.delta >= 0 ? '#C2453B' : '#0F6B4F') + ';',
+      deltaStyle: 'font-size:12px;font-weight:700;color:' + (q.delta >= 0 ? '#C2453B' : '#0F6B4F') + ';',
       pill: this.pill(q.verdict), verdictLabel: this.vlabel(q.verdict),
       storeLine: 'Best at ' + q.bestStore + ' · ' + (q.verdict === 'wait' ? 'flagged sale' : 'clean pricing'),
       sparkColor: this.vcolor(q.verdict),
@@ -5185,26 +5199,36 @@ class Component extends DCLogic {
     }));
 
     // ---- calendar ----
-    const evByMonth = {
-      'Sep2026': [{ label: 'Rakuten Super Sale', dates: '4–11 Sep · ended', drop: '+1%', bad: true }],
-      'Oct2026': [],
-      'Nov2026': [{ label: 'Late-November sales', dates: '27–30 Nov', drop: '−12%', bad: false }],
-      'Dec2026': [{ label: 'Rakuten Super Sale', dates: '4–11 Dec', drop: '−2%', bad: true }, { label: 'Year-end clearance', dates: '26–31 Dec', drop: '−6%', bad: false }],
-      'Jan2027': [{ label: 'New Year sale', dates: '1–5 Jan', drop: '−7%', bad: false }],
-      'Feb2027': [],
-      'Mar2027': [{ label: 'Rakuten Super Sale', dates: '4–11 Mar', drop: '−6%', bad: false }],
-      'Apr2027': [{ label: 'Golden Week', dates: '29 Apr–6 May', drop: '−4%', bad: false }],
-      'May2027': [],
-      'Jun2027': [{ label: 'Rakuten Super Sale', dates: '4–11 Jun', drop: '−5%', bad: false }],
-      'Jul2027': [{ label: 'Mid-July sale week', dates: '14–16 Jul', drop: '−12%', bad: false }],
-      'Aug2027': []
+    // Yearly sale events by month (0 = Jan). The grid starts at the current
+    // month in Japan time, so it moves on by itself and rings this month.
+    const evByMonthIdx = {
+      8: [{ label: 'Rakuten Super Sale', s: 4, e: 11, drop: '+1%', bad: true }],
+      10: [{ label: 'Late-November sales', s: 27, e: 30, drop: '−12%', bad: false }],
+      11: [{ label: 'Rakuten Super Sale', s: 4, e: 11, drop: '−2%', bad: true }, { label: 'Year-end clearance', s: 26, e: 31, drop: '−6%', bad: false }],
+      0: [{ label: 'New Year sale', s: 1, e: 5, drop: '−7%', bad: false }],
+      2: [{ label: 'Rakuten Super Sale', s: 4, e: 11, drop: '−6%', bad: false }],
+      3: [{ label: 'Golden Week', s: 29, e: 6, next: true, drop: '−4%', bad: false }],
+      5: [{ label: 'Rakuten Super Sale', s: 4, e: 11, drop: '−5%', bad: false }],
+      6: [{ label: 'Mid-July sale week', s: 14, e: 16, drop: '−12%', bad: false }]
     };
-    const monthOrder = ['Sep2026', 'Oct2026', 'Nov2026', 'Dec2026', 'Jan2027', 'Feb2027', 'Mar2027', 'Apr2027', 'May2027', 'Jun2027', 'Jul2027', 'Aug2027'];
-    const calendar = monthOrder.map((k, i) => {
-      const evs = evByMonth[k];
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const jstNow = new Date(Date.now() + 9 * 3600000);
+    const nowM = jstNow.getUTCMonth(), nowY = jstNow.getUTCFullYear(), nowD = jstNow.getUTCDate();
+    const monthOrder = Array.from({ length: 12 }, (_, i) => { const m = (nowM + i) % 12; return { m, y: nowY + Math.floor((nowM + i) / 12) }; });
+    const evByMonth = {};
+    for (const { m, y } of monthOrder) {
+      evByMonth[MON[m] + y] = (evByMonthIdx[m] || []).map((e) => {
+        const range = e.next ? e.s + ' ' + MON[m] + '–' + e.e + ' ' + MON[(m + 1) % 12] : e.s + '–' + e.e + ' ' + MON[m];
+        const isNow = m === nowM && y === nowY;
+        const state = isNow && !e.next && nowD > e.e ? ' · ended' : isNow && nowD >= e.s ? ' · on now' : '';
+        return { label: e.label, dates: range + state, drop: e.drop, bad: e.bad };
+      });
+    }
+    const calendar = monthOrder.map(({ m, y }, i) => {
+      const k = MON[m] + y, evs = evByMonth[k];
       const big = evs.some((e) => !e.bad && parseFloat(e.drop) <= -7);
       return {
-        month: k.slice(0, 3), year: k.slice(3),
+        month: MON[m] + (i === 0 ? ' · this month' : ''), year: String(y),
         quiet: evs.length === 0,
         cardStyle: 'padding:16px 18px;border-radius:18px;display:flex;flex-direction:column;gap:10px;background:' +
           (big ? '#F3F9F6' : '#fff') + ';border:1px solid ' + (big ? '#D6E9E0' : '#EAE5DD') + ';' + (i === 0 ? 'box-shadow:0 0 0 2px #1C1A17;' : ''),
@@ -5569,7 +5593,50 @@ class Component extends DCLogic {
     const isLiveData = L.status !== 'sample';
     const reminderTicket=this.reminderTicket();
 
+    // ---- header search ----
+    // Searches your own tracked products, price-matrix items and shops, and
+    // Compare needs and options first; Rakuten is the last row. Enter opens
+    // the first row.
+    const hq = (S.headerQuery || '').trim(), hql = hq.toLowerCase();
+    let headerSearch = null;
+    if (hq) {
+      const hit = (...xs) => xs.some((x) => x && String(x).toLowerCase().includes(hql));
+      const goTo = (st) => () => { this.setState({ headerQuery: '', sheet: null, hover: null, ...st }); try { window.scrollTo(0, 0); } catch (e) {} };
+      const needState = (id) => ({ screen: 'compare', cmpCat: id, cmpEdit: null, cmpWatch: null, cmpAdd: null, cmpFieldsOpen: false, cmpError: null, cmpInfo: null,
+        cmpImp: null, cmpAttach: null, cmpSort: 'price', cmpDir: 'asc', cmpFilters: { maxPrice: '', statuses: [], source: 'all', mustHave: [], min: {} }, cmpConfirmArchive: false });
+      const own = [];
+      const isUrl = /^https?:\/\//i.test(hq);
+      if (!isUrl) {
+        const trackedH = isLiveData ? (d.live ? d.products || [] : []) : (d.products || []);
+        for (const q of trackedH) if (hit(q.name, q.sub)) own.push({ label: q.name, kind: 'Tracked product', go: () => { this.setState({ headerQuery: '', sheet: null }); this.open(q.id)(); } });
+        const MX = S.mx;
+        if (MX && MX.items) {
+          for (const it of MX.items) if (hit(it.name, it.size, it.cat)) own.push({ label: it.name + (it.size ? ' · ' + it.size : ''), kind: 'Price matrix item' + (it.cat ? ' · ' + it.cat : ''), go: goTo({ screen: 'matrix' }) });
+          for (const sh of MX.shops || []) if (hit(sh.name)) own.push({ label: sh.name, kind: 'Shop in the price matrix', go: goTo({ screen: 'matrix' }) });
+        }
+        const CD = S.cmp;
+        if (CD && CD.categories) {
+          for (const c of CD.categories) if (hit(c.name)) own.push({ label: c.name, kind: 'Compare need', go: goTo(needState(c.id)) });
+          for (const o of CD.options || []) {
+            if (!hit(o.name, o.name_ja, o.brand, o.model_code)) continue;
+            const c = CD.categories.find((x) => x.id === o.category_id);
+            own.push({ label: o.name, kind: 'Option in Compare' + (c ? ' · ' + c.name : ''), go: goTo(c ? needState(c.id) : { screen: 'compare', cmpCat: null }) });
+          }
+        }
+      }
+      const shownOwn = own.slice(0, 8);
+      const web = perms.track ? [{ label: isUrl ? 'Add from this store link' : 'Search Rakuten for “' + hq + '”', kind: isUrl ? 'Track an online product' : 'Find a new product to track', go: () => this.submitHeader() }] : [];
+      const results = shownOwn.concat(web).map((r, i) => ({ ...r, style: 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;padding:9px 12px;border:0;border-radius:10px;background:' + (i === 0 ? '#F3F9F6' : '#fff') + ';text-align:left;font:inherit;color:#1C1A17;cursor:pointer;' }));
+      headerSearch = {
+        results, clear: () => this.setState({ headerQuery: '' }),
+        none: !shownOwn.length && !isUrl ? 'Nothing of yours matches “' + hq + '”.' : (own.length > shownOwn.length ? 'Showing the first 8 of ' + own.length + ' matches.' : ''),
+        first: results[0] ? results[0].go : null
+      };
+    }
+    this._headerFirst = headerSearch ? headerSearch.first : null;
+
     return {
+      headerSearch,
       nav, tabs, sheet, openAddSheet: () => this.setState({ sheet: 'add' }), dataStrip, isEmptyLive, isSignIn, isAuthDown, perms, install,
       canRemindProduct: L.status==='ready' && this.reminderProductCurrent(reminderTicket,p),
       reminderError: S.reminderError || '',
@@ -5641,7 +5708,7 @@ class Component extends DCLogic {
       todayLabel: (isLiveData ? new Date() : d.dateAt(d.D - 1)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
       headerQuery: S.headerQuery,
       onHeaderQuery: (e) => this.setState({ headerQuery: e.target.value }),
-      onHeaderKey: (e) => { if (e.key === 'Enter') this.submitHeader(); },
+      onHeaderKey: (e) => { if (e.key === 'Enter') { if (this._headerFirst) this._headerFirst(); else this.submitHeader(); } else if (e.key === 'Escape') this.setState({ headerQuery: '' }); },
 
       dealEmpty: dealFiltered.length === 0,
       dealCountLabel: dealFiltered.length + (dealFiltered.length === 1 ? ' deal' : ' deals') + (S.dealFilter === 'All stores' ? '' : ' · ' + S.dealFilter),
@@ -5794,8 +5861,8 @@ class Component extends DCLogic {
       scan: (() => {
         if (this._api) {
           const sc = S.scanLive;
-          const exact = 'padding:3px 8px;border-radius:7px;background:#E3F3EC;color:#0F6B4F;font-size:10px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;';
-          const loose = 'padding:3px 8px;border-radius:7px;background:#F1EDE6;color:#6F6A62;font-size:10px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;';
+          const exact = 'padding:3px 8px;border-radius:7px;background:#E3F3EC;color:#0F6B4F;font-size:12px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;';
+          const loose = 'padding:3px 8px;border-radius:7px;background:#F1EDE6;color:#6F6A62;font-size:12px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;';
           if (!sc) return { code: S.scanInput || '—', where: 'type or scan a JAN code', note: 'Rakuten has no barcode index, so we search listings for the digits. Results are candidates — check the shop before tracking one.', candidates: [] };
           return {
             code: sc.jan, where: sc.results.length + (sc.results.length === 1 ? ' listing mentions it' : ' listings mention it'),
@@ -5808,8 +5875,8 @@ class Component extends DCLogic {
           };
         }
         const q = d.products[0], code = '4954628249104';
-        const exact = 'padding:3px 8px;border-radius:7px;background:#E3F3EC;color:#0F6B4F;font-size:10px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;';
-        const loose = 'padding:3px 8px;border-radius:7px;background:#F1EDE6;color:#6F6A62;font-size:10px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;';
+        const exact = 'padding:3px 8px;border-radius:7px;background:#E3F3EC;color:#0F6B4F;font-size:12px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;';
+        const loose = 'padding:3px 8px;border-radius:7px;background:#F1EDE6;color:#6F6A62;font-size:12px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;';
         return {
           code, where: 'scanned at Bic Camera Shinjuku',
           note: 'Rakuten has no barcode index, so we search listings for the digits. These are candidates — check the shop before tracking one.',
