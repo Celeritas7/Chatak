@@ -67,11 +67,13 @@
 
     .ck-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,0.97);backdrop-filter:blur(8px);border-top:1px solid #EAE5DD;padding:4px 4px calc(4px + env(safe-area-inset-bottom));}
     body.ck-viewing .ck-tabbar{display:none !important;}
-    .ck-tab{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;background:none;cursor:pointer;font-size:10px;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+    .ck-tab{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:54px;border:0;background:none;cursor:pointer;font-size:12px;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
     .ck-tab span{overflow:hidden;text-overflow:ellipsis;max-width:100%;}
-    .ck-tab-badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#C2453B;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+    .ck-tab-badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#C2453B;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 
+    .ck-sheet{display:block;}
     .ck-content{padding:18px 16px calc(88px + env(safe-area-inset-bottom)) !important;}
+    .ck-impbar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;margin:0 -18px -18px !important;padding:12px 18px !important;border-radius:0 0 18px 18px !important;box-shadow:0 -6px 16px rgba(28,26,23,0.08);}
     .ck-herebar{bottom:calc(76px + env(safe-area-inset-bottom)) !important;}
     .ck-content h1{font-size:22px !important;}
     .ck-content > * > div{gap:16px !important;}
@@ -159,7 +161,7 @@
         <input value="{{ headerQuery }}" onChange="{{ onHeaderQuery }}" onKeyDown="{{ onHeaderKey }}" placeholder="Search a product, paste a store URL…" style="flex:1;border:0;outline:0;font-size:13px;background:transparent;color:#1C1A17;" />
       </div>
       <sc-if value="{{ perms.track }}" hint-placeholder-val="{{ true }}">
-        <button class="ck-mobile-only ck-madd" onClick="{{ goAdd }}" aria-label="Track a product">+</button>
+        <button class="ck-mobile-only ck-madd" onClick="{{ openAddSheet }}" aria-label="Add or import" aria-haspopup="dialog">+</button>
       </sc-if>
       <sc-if value="{{ install.showHeader }}">
         <button onClick="{{ install.open }}" aria-label="Install Chatak on this device" style="padding:9px 12px;border-radius:11px;border:1px solid #A5D1C0;background:#E7F5EE;color:#0E6B4E;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">↓ Install</button>
@@ -184,7 +186,7 @@
     </sc-if>
 
     <nav class="ck-mobile-only ck-tabbar" aria-label="Sections">
-      <sc-for list="{{ nav }}" as="item" hint-placeholder-count="6">
+      <sc-for list="{{ tabs }}" as="item" hint-placeholder-count="5">
         <button class="ck-tab" onClick="{{ item.go }}" style="{{ item.tabStyle }}">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="{{ item.icon }}"></path></svg>
           <span>{{ item.short }}</span>
@@ -194,6 +196,37 @@
         </button>
       </sc-for>
     </nav>
+
+    <sc-if value="{{ sheet }}">
+      <div class="ck-mobile-only ck-sheet">
+        <div onClick="{{ sheet.close }}" style="position:fixed;inset:0;z-index:40;background:rgba(28,26,23,0.38);"></div>
+        <div role="dialog" aria-modal="true" aria-label="{{ sheet.title }}" style="position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:80vh;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 12px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(28,26,23,0.18);">
+          <div style="width:40px;height:5px;border-radius:9px;background:#E2DCD2;margin:0 auto 8px;"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 10px 6px;">
+            <h2 style="margin:0;font-size:17px;font-weight:800;">{{ sheet.title }}</h2>
+            <button onClick="{{ sheet.close }}" style="min-height:40px;padding:0 14px;border-radius:11px;border:1px solid #DDD7CE;background:#fff;color:#4A443C;font-size:14px;font-weight:700;cursor:pointer;">Close</button>
+          </div>
+          <sc-if value="{{ sheet.isAdd }}">
+            <label style="display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;min-height:58px;border:0;border-radius:14px;background:none;text-align:left;font:inherit;color:#1C1A17;cursor:pointer;position:relative;">
+              <span style="flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#E3F3EC;color:#0E6B4E;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg></span>
+              <span style="display:flex;flex-direction:column;gap:1px;min-width:0;"><span style="font-size:15px;font-weight:700;">Import a spreadsheet</span><span style="font-size:12px;color:#6F6A62;line-height:1.4;">Shelf-photo rows from .xlsx or .csv. You check every row first.</span></span>
+              <input type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange="{{ sheet.onImportFile }}" aria-label="Import a spreadsheet" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" />
+            </label>
+            <label style="display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;min-height:58px;border:0;border-radius:14px;background:none;text-align:left;font:inherit;color:#1C1A17;cursor:pointer;position:relative;">
+              <span style="flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#E3F3EC;color:#0E6B4E;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span>
+              <span style="display:flex;flex-direction:column;gap:1px;min-width:0;"><span style="font-size:15px;font-weight:700;">Attach photos</span><span style="font-size:12px;color:#6F6A62;line-height:1.4;">Photos named in an option's notes. You see where each goes first.</span></span>
+              <input type="file" accept="image/*" multiple="multiple" onChange="{{ sheet.onAttachFiles }}" aria-label="Attach photos" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" />
+            </label>
+          </sc-if>
+          <sc-for list="{{ sheet.links }}" as="l" hint-placeholder-count="3">
+            <button onClick="{{ l.go }}" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;min-height:58px;border:0;border-radius:14px;background:none;text-align:left;font:inherit;color:#1C1A17;cursor:pointer;">
+              <span style="flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#E3F3EC;color:#0E6B4E;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="{{ l.icon }}"></path></svg></span>
+              <span style="display:flex;flex-direction:column;gap:1px;min-width:0;"><span style="font-size:15px;font-weight:700;">{{ l.label }}</span><span style="font-size:12px;color:#6F6A62;line-height:1.4;">{{ l.note }}</span></span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
 
     </sc-if>
 
@@ -1276,7 +1309,38 @@
               </div>
             </sc-if>
 
-            <div style="border-radius:18px;background:#fff;border:1px solid #EAE5DD;overflow-x:auto;">
+            <sc-if value="{{ mx.phone }}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div role="group" aria-label="Matrix view" style="display:flex;gap:3px;padding:3px;border-radius:12px;background:#EFEBE4;">
+                  <sc-for list="{{ mx.phoneViews }}" as="v" hint-placeholder-count="2"><button onClick="{{ v.go }}" style="{{ v.style }}">{{ v.label }}</button></sc-for>
+                </div>
+                <span style="font-size:12px;color:#6F6A62;">{{ mx.phoneViewNote }}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ mx.hasItemCards }}">
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <sc-for list="{{ mx.itemCards }}" as="ic" hint-placeholder-count="3">
+                  <section style="border-radius:16px;background:#fff;border:1px solid #EAE5DD;overflow:hidden;">
+                    <div style="padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;">
+                      <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6F6A62;">{{ ic.cat }}</span>
+                      <span style="font-size:15px;font-weight:800;">{{ ic.name }}<sc-if value="{{ ic.size }}"><span style="font-size:12px;font-weight:600;color:#6F6A62;"> · {{ ic.size }}</span></sc-if></span>
+                    </div>
+                    <sc-if value="{{ ic.empty }}"><div style="padding:10px 12px;border-top:1px solid #F2EEE7;font-size:13px;color:#6F6A62;">{{ ic.empty }}</div></sc-if>
+                    <sc-for list="{{ ic.shops }}" as="sh" hint-placeholder-count="3">
+                      <div style="{{ sh.rowStyle }}">
+                        <span style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+                          <span style="font-size:14px;font-weight:700;">{{ sh.shop }}<sc-if value="{{ sh.low }}"><span style="margin-left:6px;padding:2px 7px;border-radius:999px;background:#0E6B4E;color:#fff;font-size:11px;font-weight:700;">Lowest</span></sc-if></span>
+                          <span style="{{ sh.subStyle }}">{{ sh.sub }}</span>
+                        </span>
+                        <span style="{{ sh.priceStyle }}">{{ sh.price }}</span>
+                      </div>
+                    </sc-for>
+                  </section>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <div style="{{ mx.gridStyle }}">
               <div style="min-width:max-content;">
                 <div style="display:grid;grid-template-columns:{{ mx.cols }};background:#FBFAF7;border-bottom:1px solid #EFEAE2;">
                   <div style="position:sticky;left:0;background:#FBFAF7;padding:12px 16px;font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#6F6A62;display:flex;align-items:flex-end;">Shop</div>
@@ -1383,6 +1447,20 @@
 
           <!-- needs (categories) -->
           <sc-if value="{{ cmp.showList }}">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <label style="position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:#0E6B4E;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+                  <span>Import spreadsheet</span>
+                  <input type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange="{{ cmp.onImportFile }}" aria-label="Import a spreadsheet" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" />
+                </label>
+                <label style="position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #DDD7CE;background:#fff;color:#1C1A17;font-size:14px;font-weight:700;cursor:pointer;">
+                  <span>Attach photos</span>
+                  <input type="file" accept="image/*" multiple="multiple" onChange="{{ cmp.onAttachFiles }}" aria-label="Attach photos" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" />
+                </label>
+              </div>
+              <span style="font-size:12px;color:#6F6A62;line-height:1.45;">An .xlsx or .csv of shop, product and price. You check every row before anything is saved.</span>
+            </div>
             <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;">
               <sc-for list="{{ cmp.needFilters }}" as="f"><button onClick="{{ f.go }}" aria-pressed="{{ f.active }}" style="{{ f.style }}">{{ f.label }}</button></sc-for>
             </div>
@@ -1408,18 +1486,6 @@
                 <button onClick="{{ cmp.createCat }}" style="{{ cmp.createCatStyle }}">Create</button>
                 <span style="font-size:11px;color:#6F6A62;line-height:1.45;">Then add the parameters it should compare under Fields.</span>
               </div>
-              <label style="position:relative;padding:18px;border-radius:20px;background:#FBFAF7;border:1px dashed #DDD7CE;display:flex;flex-direction:column;gap:8px;cursor:pointer;">
-                <span style="font-size:13px;font-weight:700;">Import a spreadsheet</span>
-                <span style="font-size:11px;color:#6F6A62;line-height:1.45;">An .xlsx or .csv of prices: shop, product, price. You review every category before anything is saved.</span>
-                <span style="align-self:flex-start;padding:9px 16px;border-radius:11px;background:#1C1A17;color:#fff;font-size:12px;font-weight:700;">Choose file</span>
-                <input type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange="{{ cmp.onImportFile }}" aria-label="Import a spreadsheet" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" />
-              </label>
-              <label style="position:relative;padding:18px;border-radius:20px;background:#FBFAF7;border:1px dashed #DDD7CE;display:flex;flex-direction:column;gap:8px;cursor:pointer;">
-                <span style="font-size:13px;font-weight:700;">Attach photos</span>
-                <span style="font-size:11px;color:#6F6A62;line-height:1.45;">Photos named in an option’s notes, e.g. IMG20261024191712.jpg. Choose several at once; you see where each goes before anything is uploaded.</span>
-                <span style="align-self:flex-start;padding:9px 16px;border-radius:11px;background:#1C1A17;color:#fff;font-size:12px;font-weight:700;">Choose photos</span>
-                <input type="file" accept="image/*" multiple="multiple" onChange="{{ cmp.onAttachFiles }}" aria-label="Attach photos" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;" />
-              </label>
             </div>
           </sc-if>
 
@@ -1478,38 +1544,44 @@
                   </div>
                 </sc-if>
 
+                <sc-if value="{{ cmp.imp.hasQuestions }}">
+                  <div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:#FFF8EC;border:1px solid #F1DFC0;">
+                    <span style="font-size:14px;font-weight:800;color:#7A4F08;">Answer first: was tax on the price tag?</span>
+                    <sc-for list="{{ cmp.imp.questions }}" as="q" hint-placeholder-count="2">
+                      <div style="display:flex;flex-direction:column;gap:6px;">
+                        <span style="font-size:13px;color:#4A443C;line-height:1.45;">{{ q.text }}</span>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ q.chips }}" as="b" hint-placeholder-count="2"><button onClick="{{ b.go }}" style="{{ b.style }}">{{ b.label }}</button></sc-for></div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+
                 <sc-for list="{{ cmp.imp.cats }}" as="c" hint-placeholder-count="3">
                   <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#FBFAF7;border:1px solid #F0ECE4;">
                     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                       <span style="font-size:14px;font-weight:800;">{{ c.name }}</span>
                       <button onClick="{{ c.toggle }}" style="padding:0;border:0;background:none;color:#0F6B4F;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;">{{ c.toggleLabel }}</button>
                     </div>
-                    <span style="font-size:11px;color:#6F6A62;">{{ c.meta }}</span>
+                    <span style="font-size:12px;color:#57524B;line-height:1.45;">{{ c.meta }}</span>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ c.dests }}" as="d" hint-placeholder-count="3"><button onClick="{{ d.go }}" style="{{ d.style }}">{{ d.label }}</button></sc-for></div>
                     <sc-if value="{{ c.hasRates }}"><div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ c.rates }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div></sc-if>
                     <sc-for list="{{ c.rows }}" as="r" hint-placeholder-count="3">
                       <div style="{{ r.style }}">
-                        <span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;">
-                          <span style="font-size:12px;font-weight:600;line-height:1.4;">{{ r.name }}</span>
-                          <span style="font-size:11px;color:#6F6A62;line-height:1.4;">{{ r.meta }}</span>
+                        <span style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;">
+                          <span style="font-size:14px;font-weight:700;line-height:1.35;">{{ r.name }}</span>
+                          <sc-if value="{{ r.nameJa }}"><span style="font-size:12px;color:#6F6A62;line-height:1.35;">{{ r.nameJa }}</span></sc-if>
+                          <span style="font-size:12px;color:#57524B;line-height:1.45;">{{ r.meta }}</span>
                         </span>
-                        <button onClick="{{ r.toggle }}" aria-label="{{ r.line }}" style="flex-shrink:0;padding:5px 9px;border-radius:9px;border:1px solid #DDD7CE;background:#fff;color:#4A443C;font-size:11px;font-weight:700;cursor:pointer;">{{ r.toggleLabel }}</button>
+                        <span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+                          <span style="font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;">{{ r.priceText }}</span>
+                          <sc-if value="{{ r.priceNote }}"><span style="font-size:11px;color:#6F6A62;text-align:right;max-width:120px;">{{ r.priceNote }}</span></sc-if>
+                          <button onClick="{{ r.toggle }}" aria-label="{{ r.toggleAria }}" style="min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #DDD7CE;background:#fff;color:#4A443C;font-size:13px;font-weight:700;cursor:pointer;">{{ r.toggleLabel }}</button>
+                        </span>
                       </div>
                     </sc-for>
                   </div>
                 </sc-for>
 
-                <sc-if value="{{ cmp.imp.hasQuestions }}">
-                  <div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:#FFF8EC;border:1px solid #F1DFC0;">
-                    <span style="font-size:12px;font-weight:800;color:#7A4F08;">Tax basis not in the sheet</span>
-                    <sc-for list="{{ cmp.imp.questions }}" as="q" hint-placeholder-count="2">
-                      <div style="display:flex;flex-direction:column;gap:6px;">
-                        <span style="font-size:12px;color:#4A443C;">{{ q.text }}</span>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;"><sc-for list="{{ q.chips }}" as="b" hint-placeholder-count="2"><button onClick="{{ b.go }}" style="{{ b.style }}">{{ b.label }}</button></sc-for></div>
-                      </div>
-                    </sc-for>
-                  </div>
-                </sc-if>
 
                 <sc-if value="{{ cmp.imp.showPhotos }}">
                   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -1522,9 +1594,12 @@
 
                 <sc-if value="{{ cmp.imp.already }}"><span style="font-size:11px;color:#6F6A62;">{{ cmp.imp.already }}</span></sc-if>
                 <sc-if value="{{ cmp.imp.error }}"><div style="font-size:12px;color:#B03A31;font-weight:600;">{{ cmp.imp.error }}</div></sc-if>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <button onClick="{{ cmp.imp.run }}" style="{{ cmp.imp.runStyle }}">{{ cmp.imp.runLabel }}</button>
-                  <sc-if value="{{ cmp.imp.cancel }}"><button onClick="{{ cmp.imp.cancel }}" style="padding:10px 14px;border-radius:12px;border:0;background:none;color:#6F6A62;font-size:13px;font-weight:700;cursor:pointer;">Cancel</button></sc-if>
+                <div class="ck-impbar" style="display:flex;flex-direction:column;gap:8px;background:#fff;border-top:1px solid #EFEBE4;padding-top:12px;">
+                  <sc-if value="{{ cmp.imp.why }}"><span role="status" style="font-size:13px;font-weight:600;color:#7A4F08;line-height:1.4;">{{ cmp.imp.why }}</span></sc-if>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <button onClick="{{ cmp.imp.run }}" aria-disabled="{{ cmp.imp.runDisabled }}" style="{{ cmp.imp.runStyle }}">{{ cmp.imp.runLabel }}</button>
+                    <sc-if value="{{ cmp.imp.cancel }}"><button onClick="{{ cmp.imp.cancel }}" style="padding:10px 14px;border-radius:12px;border:0;background:none;color:#6F6A62;font-size:13px;font-weight:700;cursor:pointer;">Cancel</button></sc-if>
+                  </div>
                 </div>
               </section>
             </sc-if>
@@ -2059,7 +2134,7 @@ class Component extends DCLogic {
     settings: { email: true, push: true, used: false, lang: 'EN', fmt: '¥12,800', range: '90d' },
     authEmail: '', authSent: false, authBusy: false, authError: null,
     authGoogleBusy: false, resendIn: 0, signOutAsking: false,
-    mx: null, mxOpen: null, mxFocus: null, mxDraft: {}, mxShelf: false, mxAll: false,
+    mx: null, mxOpen: null, mxFocus: null, mxDraft: {}, mxShelf: false, mxAll: false, mxPhoneView: 'cards', sheet: null,
     mxAdding: false, mxNew: { name: '', size: '', cat: '' }, mxBusy: false, mxError: null,
     mxPicker: false, mxPickQuery: '',
     mxShopAdding: false, mxNewShop: { name: '', cat: '', area: '' }, mxInfo: null, mxGeo: null,
@@ -3618,7 +3693,7 @@ class Component extends DCLogic {
       const dest = {}, rate = {};
       for (const c of parsed.categories) { dest[c.name] = 'compare'; rate[c.name] = I.isFood(c.name) ? 8 : 10; }
       this.setState({ cmpImp: { status: 'review', file: file.name, sheet: parsed.sheet, rows: parsed.rows, categories: parsed.categories, skipped: parsed.skipped,
-        dest, rate, basisByShop: {}, photos: {}, openCat: null, showSkipped: false } });
+        dest, rate, basisByShop: {}, photos: {}, closedCats: {}, showSkipped: false } });
     } catch (e) {
       this.setState({ cmpImp: null, cmpError: 'Could not read ' + file.name + ': ' + (e.message || e) });
     }
@@ -3807,7 +3882,7 @@ class Component extends DCLogic {
       const rows = plan.rows.filter((r) => r.category === c.name);
       const existing = (D.categories || []).find((x) => x.name.toLowerCase() === c.name.toLowerCase());
       const allShop = rows.every((r) => r.source_kind === 'shop');
-      const d = P.dest[c.name], open = P.openCat === c.name;
+      const d = P.dest[c.name], open = !(P.closedCats || {})[c.name];
       return {
         name: c.name,
         meta: rows.length + (rows.length === 1 ? ' item' : ' items') + ' · ' + (c.online === rows.length ? 'online' : c.online ? c.online + ' online' : 'in shops')
@@ -3815,15 +3890,17 @@ class Component extends DCLogic {
         dests: [['compare', 'Compare'], ...(allShop ? [['matrix', 'Price matrix']] : []), ['skip', 'Skip']].map(([k, l]) => ({ label: l, go: () => setDest(c.name, k), style: chip(d === k) })),
         rates: d === 'skip' || existing ? [] : [[10, '10% tax'], [8, '8% (food, drink)']].map(([k, l]) => ({ label: l, go: () => this.cmpImpPatch({ rate: { ...P.rate, [c.name]: k } }), style: chip((P.rate[c.name] || 10) === k) })),
         hasRates: !(d === 'skip' || existing),
-        toggle: () => this.cmpImpPatch({ openCat: open ? null : c.name }), toggleLabel: open ? 'Hide items' : 'Show items',
+        toggle: () => this.cmpImpPatch({ closedCats: { ...(P.closedCats || {}), [c.name]: open } }), toggleLabel: open ? 'Hide items' : 'Show ' + rows.length + (rows.length === 1 ? ' item' : ' items'),
         rows: open ? rows.map((r) => ({
-          name: r.name + (r.name_ja ? ' · ' + r.name_ja : ''),
-          meta: [r.shopLabel + (r.source_kind === 'shop' && !costNames.has(String(r.shop_name || '').toLowerCase()) ? ' (not in Cost: saved by name)' : ''), r.price != null ? (r.tax_basis ? C.yen(I.inclOf(r.price, r.tax_basis, P.rate[c.name], I.shopRounding(r.shop_name || r.shopLabel))) + ' incl. tax' + (r.tax_basis === 'excl' ? ' (tag ' + C.yen(r.price) + ')' : '') : C.yen(r.price) + ', tax not known') : 'no price',
+          name: r.name, nameJa: r.name_ja || '',
+          priceText: r.price != null ? (r.tax_basis ? C.yen(I.inclOf(r.price, r.tax_basis, P.rate[c.name], I.shopRounding(r.shop_name || r.shopLabel))) : C.yen(r.price)) : 'No price',
+          priceNote: r.price != null ? (r.tax_basis ? 'incl. tax' + (r.tax_basis === 'excl' ? ' (tag ' + C.yen(r.price) + ')' : '') : 'tax not known') : '',
+          meta: [r.shopLabel + (r.source_kind === 'shop' && !costNames.has(String(r.shop_name || '').toLowerCase()) ? ' (not in Cost: saved by name)' : ''),
             r.price_high ? 'up to ' + C.yen(r.price_high) : '', r.pack_qty + ' ' + r.pack_unit + (r.pack_assumed && r.size_label ? ' (from "' + r.size_label + '")' : ''),
             r.photo ? (P.photos[r.photo.toLowerCase()] ? 'photo ✓' : 'photo ' + r.photo) : '', r.photo_check ? 'check photo' : '', r.duplicateOf ? 'same item as line ' + r.duplicateOf : ''].filter(Boolean).join(' · '),
-          style: 'display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #F2EEE7;' + (r.include ? '' : 'opacity:0.45;'),
+          style: 'display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #F2EEE7;' + (r.include ? '' : 'opacity:0.5;'),
           toggle: () => this.cmpImpPatch({ rows: P.rows.map((x) => (x.line === r.line ? { ...x, include: !x.include } : x)) }),
-          toggleLabel: r.include ? 'Leave out' : 'Include', line: 'Line ' + r.line
+          toggleLabel: r.include ? 'Leave out' : 'Include', line: 'Line ' + r.line, toggleAria: (r.include ? 'Leave out ' : 'Include ') + r.name + ' (line ' + r.line + ')'
         })) : []
       };
     });
@@ -3851,7 +3928,10 @@ class Component extends DCLogic {
       showPhotos: plan.photoNames > 0, multi: true,
       already: plan.already ? plan.already + ' already imported: left as they are.' : '',
       run: () => this.cmpImportRun(), runLabel: running ? (P.progress || 'Importing…') : 'Import ' + what.join(', '),
-      runStyle: 'padding:11px 18px;border-radius:12px;border:0;color:#fff;font-size:13px;font-weight:700;background:' + (canRun ? '#0E6B4E' : '#A9C9BC') + ';cursor:' + (canRun ? 'pointer' : 'default') + ';',
+      runDisabled: canRun ? 'false' : 'true',
+      why: running ? '' : plan.unanswered.length ? (askShops.length ? 'Answer the tax question' + (askShops.length === 1 ? ' for ' + askShops[0] : 's for ' + askShops.length + ' shops') + ' at the top first.' : 'Some prices have no tax basis yet. Answer the tax question first.')
+        : canRun ? '' : 'Nothing new to import: every row is already saved, left out or skipped.',
+      runStyle: 'min-height:44px;padding:0 18px;border-radius:12px;border:' + (canRun ? '0' : '1px solid #D8D2C8') + ';font-size:14px;font-weight:700;background:' + (canRun ? '#0E6B4E' : '#ECE8E1') + ';color:' + (canRun ? '#fff' : '#57524B') + ';cursor:' + (canRun ? 'pointer' : 'default') + ';',
       cancel: running ? null : () => this.setState({ cmpImp: null }),
       error: P.error || null
     };
@@ -4466,7 +4546,12 @@ class Component extends DCLogic {
     const picks = M.picks || null, shown = (n) => !picks || !!picks[n];
     const shops = costShops.filter((s) => shown(s.name))
       .concat(orphanNames.filter(shown).map((n) => ({ id: null, name: n, orphan: true })));
-    const cols = '210px' + (items.length ? ' repeat(' + items.length + ', minmax(104px, 1fr))' : '') + (canEdit ? ' 108px' : '');
+    // On a phone the shop column and item columns are narrower, so about three
+    // items fit beside the shop names instead of one.
+    const phone = typeof window !== 'undefined' && window.innerWidth < 760;
+    const cols = phone
+      ? '104px' + (items.length ? ' repeat(' + items.length + ', minmax(88px, 1fr))' : '') + (canEdit ? ' 92px' : '')
+      : '210px' + (items.length ? ' repeat(' + items.length + ', minmax(104px, 1fr))' : '') + (canEdit ? ' 108px' : '');
 
     const lowest = {};
     for (const it of items) {
@@ -4479,11 +4564,11 @@ class Component extends DCLogic {
       return {
         name: s.name, fav: !!s.fav, orphan: !!s.orphan, open,
         toggle: editable ? () => this.setState(open ? { mxOpen: null } : { mxOpen: s.name, mxFocus: null, mxDraft: {}, mxShelf: false }) : null,
-        headStyle: 'position:sticky;left:0;z-index:1;padding:12px 16px;border:0;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px;justify-content:center;min-width:0;background:' + (open ? '#F3F9F6' : '#fff') + ';cursor:' + (editable ? 'pointer' : 'default') + ';' + (open ? 'box-shadow:inset 3px 0 0 #0E6B4E;' : ''),
+        headStyle: 'position:sticky;left:0;z-index:1;padding:' + (phone ? '10px 10px' : '12px 16px') + ';border:0;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px;justify-content:center;min-width:0;background:' + (open ? '#F3F9F6' : '#fff') + ';cursor:' + (editable ? 'pointer' : 'default') + ';' + (open ? 'box-shadow:inset 3px 0 0 #0E6B4E;' : ''),
         nameStyle: 'font-size:13px;font-weight:700;' + (s.orphan ? 'color:#8C877E;text-decoration:line-through;text-decoration-color:#C9C1B6;' : ''),
         cells: items.map((it) => {
           const c = M.cells[this.mxKey(s.name, it.id)];
-          const base = 'display:flex;flex-direction:column;justify-content:center;gap:3px;padding:11px 12px;border-left:1px solid #F2EEE7;min-width:0;';
+          const base = 'display:flex;flex-direction:column;justify-content:center;gap:3px;padding:' + (phone ? '10px 8px' : '11px 12px') + ';border-left:1px solid #F2EEE7;min-width:0;';
           if (!c) return { text: '—', sub: '', style: base, priceStyle: "font-family:'IBM Plex Mono',monospace;font-size:13px;color:#C9C1B6;", subStyle: 'display:none;' };
           const d = ageOf(c.at), isDue = !s.orphan && d >= reviewDays, low = !s.orphan && lowest[it.id] === c.p;
           if (isDue) queue.push({ s, it, c, d });
@@ -4498,6 +4583,27 @@ class Component extends DCLogic {
       };
     });
     queue.sort((a, b) => b.d - a.d);
+    // Phone "By item" view: one card per item, its shops cheapest first.
+    const phoneCards = phone && S.mxPhoneView !== 'grid';
+    const itemCards = phoneCards ? items.map((it) => {
+      const priced = shops.filter((s) => !s.orphan).map((s) => ({ s, c: M.cells[this.mxKey(s.name, it.id)] })).filter((x) => x.c)
+        .sort((a, b) => a.c.p - b.c.p);
+      return {
+        name: it.name, size: it.size || '', cat: it.cat || '', pinned: !!M.stars[it.id],
+        empty: priced.length ? '' : 'No prices yet at your shops.',
+        shops: priced.map(({ s, c }) => {
+          const d = ageOf(c.at), low = lowest[it.id] === c.p;
+          return {
+            shop: s.name, price: money(c.p), low,
+            sub: (d === 0 ? 'today' : d + 'd ago') + (c.shelf ? ' · shelf' : '') + (d >= reviewDays ? ' · check again' : ''),
+            rowStyle: 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid #F2EEE7;' + (low ? 'background:#F0F8F4;' : ''),
+            priceStyle: "font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;" + (low ? 'color:#0F6B4F;' : '') + (d >= staleDays ? 'opacity:0.5;' : ''),
+            subStyle: 'font-size:12px;color:' + (d >= reviewDays ? '#96620A' : '#6F6A62') + ';'
+          };
+        })
+      };
+    }) : [];
+    const viewChip = (on) => 'min-height:40px;padding:0 16px;border-radius:10px;border:0;font-size:13px;font-weight:700;cursor:pointer;background:' + (on ? '#1C1A17' : 'transparent') + ';color:' + (on ? '#fff' : '#4A443C') + ';';
     const shownQueue = S.mxAll ? queue : queue.slice(0, 6);
 
     // ---- shop picker ----
@@ -4586,6 +4692,10 @@ class Component extends DCLogic {
     }
 
     return { due: queue.length, vm: {
+      phone, phoneCards, itemCards, hasItemCards: phoneCards && items.length > 0,
+      phoneViews: [['cards', 'By item'], ['grid', 'Grid']].map(([k, l]) => ({ label: l, go: () => this.setState({ mxPhoneView: k, mxOpen: null }), style: viewChip((phoneCards ? 'cards' : 'grid') === k) })),
+      phoneViewNote: phoneCards ? (canEdit ? 'Cheapest shop first. Switch to Grid to type prices.' : 'Cheapest shop first.') : 'Swipe sideways to see more items.',
+      gridStyle: phoneCards ? 'display:none;' : 'border-radius:18px;background:#fff;border:1px solid #EAE5DD;overflow-x:auto;',
       loading: false, ready: true, notice, bell, info: S.mxInfo, infoTop: !!S.mxInfo && !(canEdit && S.mxHere), canEdit, reviewDays, staleDays,
       showGrid: !hereShop, here: !!hereShop, hereChoose: canEdit && !hereShop && hereChoices.length > 0,
       hereChoices, hereOther: () => this.setState({ mxPicker: true, mxPickQuery: '' }),
@@ -4740,13 +4850,16 @@ class Component extends DCLogic {
       deals: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',
       calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
       alerts: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
-      settings: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4'
+      settings: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
+      more: 'M5 12h.01M12 12h.01M19 12h.01',
+      track: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+      shopPrice: 'M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 14h6'
     };
     const buildNav = (alertBadge, matrixBadge) => [
       ['home', 'Home', 0, 'Home'], ['matrix', 'Price matrix', matrixBadge, 'Matrix'], ['compare', 'Compare', 0, 'Compare'], ['deals', 'Deal feed', 0, 'Deals'],
       ['calendar', 'Season calendar', 0, 'Calendar'], ['alerts', 'Alerts', alertBadge, 'Alerts'], ['settings', 'Settings', 0, 'Settings']
     ].map(([id, label, badge, short]) => ({
-      label, badge, short, icon: navIcons[id],
+      id, label, badge, short, icon: navIcons[id],
       tabStyle: 'color:' + (screen === id ? '#0E6B4E' : '#6F6A62') + ';font-weight:' + (screen === id ? '700' : '600') + ';',
       go: () => { this.setState({ screen: id, hover: null }); try { window.scrollTo(0, 0); } catch (e) {} },
       style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border-radius:12px;border:0;cursor:pointer;font-size:13px;font-weight:' +
@@ -5258,6 +5371,28 @@ class Component extends DCLogic {
     // Viewers read the matrix; editors and admins type into it.
     const mxv = this.matrixVals(S, this._role ? this._role.role !== 'viewer' : true);
     const nav = buildNav(nf.status === 'ready' ? unreadCount : 0, mxv.due);
+    // Phone tab bar: four main tabs and More. Deals, Season calendar and
+    // Settings open from More, so each label fits at a readable size.
+    const tabStyleFor = (on) => 'color:' + (on ? '#0E6B4E' : '#6F6A62') + ';font-weight:' + (on ? '700' : '600') + ';';
+    const moreIds = ['deals', 'calendar', 'settings'];
+    const tabs = ['matrix', 'compare', 'home', 'alerts'].map((id) => nav.find((n) => n.id === id)).filter(Boolean).concat([{
+      id: 'more', label: 'More', short: 'More', badge: 0, icon: navIcons.more,
+      tabStyle: tabStyleFor(S.sheet === 'more' || moreIds.indexOf(screen) >= 0),
+      go: () => this.setState({ sheet: S.sheet === 'more' ? null : 'more' })
+    }]);
+    const goSheet = (go) => () => { this.setState({ sheet: null }); go(); };
+    const sheetLink = (label, note, icon, go) => ({ label, note, icon, go: goSheet(go) });
+    const sheet = S.sheet === 'more' ? {
+      title: 'More', isAdd: false, close: () => this.setState({ sheet: null }),
+      links: moreIds.map((id) => nav.find((n) => n.id === id)).filter(Boolean).map((n) => sheetLink(n.label,
+        n.id === 'deals' ? 'Price drops across your shops' : n.id === 'calendar' ? 'When prices usually fall' : 'Shops, sharing and account', n.icon, n.go))
+    } : S.sheet === 'add' ? {
+      title: 'Add or import', isAdd: true, close: () => this.setState({ sheet: null }),
+      onImportFile: (e) => { const f = e.target.files && e.target.files[0]; try { e.target.value = ''; } catch (x) {} this.setState({ sheet: null, screen: 'compare', cmpCat: null, cmpAttach: null }); if (f) this.cmpImportFile(f); },
+      onAttachFiles: (e) => { const f = e.target.files ? Array.from(e.target.files) : []; try { e.target.value = ''; } catch (x) {} this.setState({ sheet: null, screen: 'compare', cmpCat: null, cmpImp: null }); if (f.length) this.cmpAttachPick(f); },
+      links: [sheetLink('Add a price in a shop', 'Type a shelf price into the price matrix', navIcons.shopPrice, () => { this.setState({ screen: 'matrix', hover: null }); try { window.scrollTo(0, 0); } catch (e) {} })]
+        .concat([sheetLink('Track an online product', 'Search Rakuten or paste a store link', navIcons.track, () => this.setState({ screen: 'add' }))])
+    } : null;
      const ist = S.installStatus || {};
      const imode = ist.mode || 'manual';
      const iOS = ist.platform === 'ios';
@@ -5435,7 +5570,7 @@ class Component extends DCLogic {
     const reminderTicket=this.reminderTicket();
 
     return {
-      nav, dataStrip, isEmptyLive, isSignIn, isAuthDown, perms, install,
+      nav, tabs, sheet, openAddSheet: () => this.setState({ sheet: 'add' }), dataStrip, isEmptyLive, isSignIn, isAuthDown, perms, install,
       canRemindProduct: L.status==='ready' && this.reminderProductCurrent(reminderTicket,p),
       reminderError: S.reminderError || '',
       remindProduct: ()=>this.openProductReminder(reminderTicket,p),

@@ -61,17 +61,16 @@ const xlsxBuf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   ok(t.includes('5 items in 3 categories (sheet "Prices")'), 'review: 5 items in 3 categories');
   ok(t.includes('1 line was not read as items.'), 'the total line is not read as an item');
   ok(t.includes('Folding table') && t.includes('a new need'), 'a category becomes a new need');
-  ok(!t.includes('Tax basis not in the sheet'), 'separate incl. and excl. columns: no tax question');
+  ok(!t.includes('was tax on the price tag?'), 'separate incl. and excl. columns: no tax question');
 
   // Drinks to the matrix; rows are visible on demand
   const drinks = m.locator('section div', { has: m.locator('span', { hasText: /^Drinks$/ }) }).filter({ has: m.getByRole('button', { name: 'Price matrix' }) }).last();
   await drinks.getByRole('button', { name: 'Price matrix' }).click();
   ok((await text()).includes('to the price matrix'), 'Drinks set to the price matrix');
   ok(await m.getByRole('button', { name: 'Price matrix' }).count() === 3, 'the matrix is offered for in-shop categories only (all three here)');
-  const table = m.locator('section div', { has: m.locator('span', { hasText: /^Folding table$/ }) }).filter({ has: m.getByRole('button', { name: 'Show items' }) }).last();
-  await table.getByRole('button', { name: 'Show items' }).click();
+  ok(await m.getByRole('button', { name: 'Hide items' }).count() === 3, 'categories start open: every item is visible without a tap');
   t = await text();
-  ok(t.includes('¥1,803 incl. tax (tag ¥1,639)') && t.includes('check photo'), 'item rows: tax-included price, the tag, the photo flag');
+  ok(t.includes('¥1,803') && t.includes('incl. tax (tag ¥1,639)') && t.includes('check photo'), 'item rows: tax-included price, the tag, the photo flag');
 
   await m.getByLabel('Photos for the import').setInputFiles({ name: 'IMG20261024192355.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') });
   ok((await text()).includes('1 of 2 named photos matched.'), 'photos matched by file name');
@@ -121,7 +120,7 @@ const xlsxBuf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   ok(!t.includes('Donki: '), 'Donki is not asked about: its tags are tax-excluded');
   await m.getByRole('button', { name: /^Import / }).click();
   ok((await text()).includes('Answer the tax question first'), 'import waits for the answer');
-  await m.getByRole('button', { name: 'Show items' }).click();
+  ok((await text()).includes('Answer the tax question for Corner shop at the top first.'), 'the reason shows beside the Import button');
   t = await text();
   ok(t.includes('Corner shop (not in Cost: saved by name)') && /Daiso · /.test(t) && !t.includes('Daiso (not in Cost'), 'review: a shop that is in Cost is linked, others are named as kept by name');
   await m.getByRole('button', { name: 'Tax excluded' }).click();
