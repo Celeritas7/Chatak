@@ -245,12 +245,33 @@
     </sc-if>
 
     <sc-if value="{{ isEmptyLive }}" hint-placeholder-val="{{ false }}">
-      <div style="max-width:560px;margin:80px auto;padding:0 32px;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center;">
-        <h1 style="margin:0;font-size:26px;font-weight:800;letter-spacing:-0.02em;">Nothing tracked yet</h1>
-        <p style="margin:0;font-size:14px;line-height:1.6;color:#6F6A62;max-width:44ch;text-wrap:pretty;">Paste a product URL and we start recording its price today. The first useful verdict is about two weeks away — we will not pretend otherwise.</p>
-        <sc-if value="{{ perms.track }}" hint-placeholder-val="{{ true }}">
-          <button onClick="{{ goAdd }}" style="padding:12px 22px;border-radius:13px;border:0;background:#0E6B4E;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Track a product</button>
+      <div style="max-width:640px;margin:56px auto;padding:0 24px;display:flex;flex-direction:column;gap:14px;">
+        <h1 style="margin:0;font-size:26px;font-weight:800;letter-spacing:-0.02em;">{{ emptyView.title }}</h1>
+        <p style="margin:0;font-size:14px;line-height:1.6;color:#6F6A62;max-width:60ch;text-wrap:pretty;">{{ emptyView.body }}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <sc-if value="{{ perms.track }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ goAdd }}" style="min-height:44px;padding:0 20px;border-radius:13px;border:0;background:#0E6B4E;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Track a product</button>
+          </sc-if>
+          <sc-if value="{{ emptyView.isHome }}">
+            <button onClick="{{ goMatrix }}" style="min-height:44px;padding:0 18px;border-radius:13px;border:1px solid #DDD7CE;background:#fff;color:#1C1A17;font-size:14px;font-weight:700;cursor:pointer;">Type shop prices</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{ emptyView.isHome }}">
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <span style="font-size:13px;font-weight:700;">What Home will show</span>
+            <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;opacity:0.6;">
+              <sc-for list="{{ emptyPreview }}" as="e" hint-placeholder-count="3">
+                <div style="padding:12px 14px;border-radius:14px;background:#fff;border:1px dashed #DDD7CE;display:flex;flex-direction:column;gap:2px;">
+                  <span style="font-size:12px;font-weight:700;color:#6F6A62;">{{ e.label }}</span>
+                  <span style="font-size:20px;font-weight:800;">–</span>
+                  <span style="font-size:12px;color:#6F6A62;">{{ e.note }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
         </sc-if>
+      </div>
+    </sc-if>
       </div>
     </sc-if>
 
@@ -998,6 +1019,36 @@
             </sc-if>
           </div>
 
+          <sc-if value="{{ gs }}">
+            <section aria-label="Get started" style="padding:16px;border-radius:18px;background:#fff;border:1px solid #CFE7DC;display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <h2 style="margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em;">{{ gs.title }}</h2>
+                  <span style="font-size:13px;color:#6F6A62;">{{ gs.lead }}</span>
+                </div>
+                <sc-if value="{{ gs.canHide }}">
+                  <button onClick="{{ gs.hide }}" style="min-height:40px;padding:0 14px;border-radius:11px;border:1px solid #DDD7CE;background:#fff;color:#1C1A17;font-size:13px;font-weight:700;cursor:pointer;">Hide</button>
+                </sc-if>
+              </div>
+              <div role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="{{ gs.max }}" aria-valuenow="{{ gs.now }}" style="height:8px;border-radius:9px;background:#E9E5DE;overflow:hidden;"><span style="{{ gs.barStyle }}"></span></div>
+              <span style="font-size:12px;font-weight:700;color:#6F6A62;">{{ gs.count }}</span>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:8px;">
+                <sc-for list="{{ gs.steps }}" as="st" hint-placeholder-count="5">
+                  <div style="{{ st.tileStyle }}">
+                    <span aria-hidden="true" style="{{ st.dotStyle }}">{{ st.mark }}</span>
+                    <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+                      <span style="{{ st.titleStyle }}">{{ st.title }}</span>
+                      <span style="font-size:12px;color:#6F6A62;line-height:1.4;">{{ st.note }}</span>
+                    </div>
+                    <sc-if value="{{ st.open }}">
+                      <button onClick="{{ st.go }}" aria-label="{{ st.aria }}" style="flex:none;min-height:38px;padding:0 14px;border-radius:10px;border:0;background:#1C1A17;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Go</button>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </sc-if>
+
           <sc-if value="{{ mx.shopAdding }}">
             <section style="padding:16px;border-radius:18px;background:#fff;border:1px solid #D6E9E0;display:flex;flex-direction:column;gap:16px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -1320,6 +1371,9 @@
                 <sc-if value="{{ mx.showOpenPicker }}">
                   <button onClick="{{ mx.openPicker }}" style="padding:8px 14px;border-radius:10px;border:0;background:#0E6B4E;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Choose shops</button>
                 </sc-if>
+                <sc-if value="{{ mx.showFirstItem }}">
+                  <button onClick="{{ mx.startAdd }}" style="min-height:40px;padding:0 14px;border-radius:10px;border:0;background:#0E6B4E;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">+ Add first item</button>
+                </sc-if>
               </div>
             </sc-if>
 
@@ -1475,6 +1529,15 @@
               </div>
               <span style="font-size:12px;color:#6F6A62;line-height:1.45;">An .xlsx or .csv of shop, product and price. You check every row before anything is saved.</span>
             </div>
+            <sc-if value="{{ cmp.noNeeds }}">
+              <section style="padding:16px;border-radius:18px;background:#fff;border:1px solid #D6E9E0;display:flex;flex-direction:column;gap:10px;">
+                <h2 style="margin:0;font-size:16px;font-weight:800;">What is a need?</h2>
+                <p style="margin:0;font-size:13px;line-height:1.55;color:#6F6A62;max-width:70ch;">A need is one thing you are deciding to buy. Add the options you find, in shops or online, and Chatak lines them up on one tax basis. Tap an example to start, or type your own under New need.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <sc-for list="{{ cmp.examples }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.go }}" style="min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #DDD7CE;background:#FBFAF7;color:#1C1A17;font-size:13px;font-weight:700;cursor:pointer;">{{ x.label }}</button></sc-for>
+                </div>
+              </section>
+            </sc-if>
             <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;">
               <sc-for list="{{ cmp.needFilters }}" as="f"><button onClick="{{ f.go }}" aria-pressed="{{ f.active }}" style="{{ f.style }}">{{ f.label }}</button></sc-for>
             </div>
@@ -2151,6 +2214,8 @@ class Component extends DCLogic {
     mx: null, mxOpen: null, mxFocus: null, mxDraft: {}, mxShelf: false, mxAll: false, mxPhoneView: 'cards', sheet: null,
     mxAdding: false, mxNew: { name: '', size: '', cat: '' }, mxBusy: false, mxError: null,
     mxPicker: false, mxPickQuery: '',
+    // Get started checklist on the price matrix: what was done, and whether it is hidden.
+    gs: (() => { try { const v = JSON.parse(localStorage.getItem('chatak.gs.v1')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })(),
     mxShopAdding: false, mxNewShop: { name: '', cat: '', area: '' }, mxInfo: null, mxGeo: null,
     mxWhere: null, mxAreaManual: false,
     // In-shop quick entry: remembered for 4 h so a reload in the aisle keeps the shop.
@@ -4173,7 +4238,9 @@ class Component extends DCLogic {
           cancel: running ? null : () => this.setState({ cmpAttach: null })
         } };
       }
+      const noNeeds = !sample && !(D.categories || []).length;
       return { ...base, showList: true, cats, needFilters, noFilteredNeeds: !cats.length && filter !== 'all', title: 'Compare',
+        noNeeds, examples: noNeeds ? ['Rice cooker', 'Vacuum cleaner', 'Desk chair'].map((label) => ({ label, go: () => this.setState({ cmpNewCat: label, cmpError: null }, () => this.cmpCreateCategory()) })) : [],
         onImportFile: (e) => { const f = e.target.files && e.target.files[0]; try { e.target.value = ''; } catch (x) {} this.cmpImportFile(f); },
         onAttachFiles: (e) => { const f = e.target.files ? Array.from(e.target.files) : []; try { e.target.value = ''; } catch (x) {} this.cmpAttachPick(f); },
         subtitle: 'What to buy: options for one need side by side, on one tax basis, with your own photos. ' + (sample ? 'Sample data: six folding tables from your notes.' : 'Only you can see these.'),
@@ -4538,6 +4605,54 @@ class Component extends DCLogic {
     };
   }
 
+  gsMark(k) {
+    const g = this.state.gs || {};
+    if (g[k]) return;
+    const next = { ...g, [k]: true };
+    try { localStorage.setItem('chatak.gs.v1', JSON.stringify(next)); } catch (e) {}
+    this.setState({ gs: next });
+  }
+
+  // Get started: five steps on the price matrix, the screen Chatak opens on.
+  // Each step reads the real data, so it ticks itself once done.
+  getStartedVals(S, L, perms, canEdit) {
+    const M = S.mx, g = S.gs || {};
+    if (g.hidden || !canEdit || !M || !M.items || !['empty', 'ready'].includes(L.status)) return null;
+    const cats = (S.cmp && S.cmp.categories) || [];
+    const shown = (M.shops || []).filter((s) => !M.picks || !!M.picks[s.name]);
+    const tracked = !!(this._live && this._live.products && this._live.products.length);
+    const steps = [
+      { k: 'shops', title: 'Pick your shops', note: 'They come from Cost. Choose which show as rows.', done: !M.picks || !!g.shops,
+        go: () => { this.gsMark('shops'); this.setState({ screen: 'matrix', mxPicker: true, mxPickQuery: '' }); } },
+      { k: 'item', title: 'Add your first item', note: 'Something you buy every week, like milk.', done: M.items.length > 0,
+        go: () => this.setState({ screen: 'matrix', mxAdding: true, mxError: null }) },
+      { k: 'price', title: 'Type a price you saw', note: 'Open a shop\u2019s row and type what the tag says.', done: Object.keys(M.cells || {}).length > 0,
+        go: () => (!M.items.length || !shown.length) ? this.setState({ screen: 'matrix', mxAdding: !!shown.length, mxPicker: !shown.length, mxError: null })
+          : this.setState({ screen: 'matrix', mxPhoneView: 'grid', mxOpen: shown[0].name, mxFocus: null, mxDraft: {}, mxShelf: false }) },
+      { k: 'need', title: 'Plan a bigger buy', note: 'Optional: make a need in Compare, like a rice cooker.', done: cats.length > 0,
+        go: () => this.setState({ screen: 'compare', cmpCat: null, cmpImp: null, cmpAttach: null }) }
+    ];
+    if (perms.track) steps.push({ k: 'track', title: 'Track an online product', note: 'This is what fills Home and Deal feed.', done: tracked,
+      go: () => this.setState({ screen: 'add' }) });
+    const n = steps.filter((s) => s.done).length, all = n === steps.length;
+    const next = steps.findIndex((s) => !s.done);
+    return {
+      title: all ? 'You\u2019re set up' : 'Get started',
+      lead: all ? 'Every step is done. You can hide this list.' : steps.length + ' steps. Each one ticks itself once you do it.',
+      count: n + ' of ' + steps.length + ' done', now: n, max: steps.length,
+      barStyle: 'display:block;height:100%;border-radius:9px;background:#17916B;width:' + Math.round(n / steps.length * 100) + '%;',
+      canHide: n >= 3 || all,
+      hide: () => { const v = { ...(this.state.gs || {}), hidden: true }; try { localStorage.setItem('chatak.gs.v1', JSON.stringify(v)); } catch (e) {} this.setState({ gs: v }); },
+      steps: steps.map((s, i) => ({
+        title: s.title, note: s.done ? 'Done' : s.note, open: !s.done, go: s.go, aria: s.title,
+        mark: s.done ? '\u2713' : String(i + 1),
+        tileStyle: 'display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid ' + (i === next ? '#CFE7DC' : '#EAE5DD') + ';background:' + (i === next ? '#E3F3EC' : '#fff') + ';',
+        dotStyle: 'width:28px;height:28px;flex:none;border-radius:999px;display:grid;place-items:center;font-size:13px;font-weight:800;' + (s.done ? 'background:#17916B;color:#fff;border:2px solid #17916B;' : 'background:#fff;color:#57524B;border:2px solid #DDD7CE;'),
+        titleStyle: 'font-size:14px;font-weight:700;line-height:1.3;' + (s.done ? 'color:#6F6A62;text-decoration:line-through;' : 'color:#1C1A17;')
+      }))
+    };
+  }
+
   matrixVals(S, canEdit) {
     const M = S.mx, cfg = window.CHATAK_CONFIG || {};
     const reviewDays = Number(cfg.matrixReviewDays) || 40, staleDays = Number(cfg.matrixStaleDays) || 45;
@@ -4726,7 +4841,7 @@ class Component extends DCLogic {
       pickScope: M.picksLocal ? 'Kept on this device until schema.sql is re-run.' : 'Switch on the shops you compare. Just for you.',
       pickerOpen: !!picks && S.mxPicker,
       pickLabel: picks ? 'Shops · ' + onCount + ' of ' + M.shops.length : 'Shops',
-      togglePicker: () => this.setState({ mxPicker: !S.mxPicker, mxPickQuery: '' }),
+      togglePicker: () => { if (!S.mxPicker) this.gsMark('shops'); this.setState({ mxPicker: !S.mxPicker, mxPickQuery: '' }); },
       pickButtonStyle: 'display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;border:1px solid ' + (S.mxPicker ? '#1C1A17' : '#DDD7CE') + ';background:' + (S.mxPicker ? '#1C1A17' : '#fff') + ';color:' + (S.mxPicker ? '#fff' : '#1C1A17') + ';',
       pickQuery: S.mxPickQuery,
       onPickQuery: (e) => this.setState({ mxPickQuery: e.target.value }),
@@ -4737,8 +4852,9 @@ class Component extends DCLogic {
       pickAll: () => this.mxSetPicks(visibleOff, true), canPickAll: visibleOff.length > 0,
       pickNoneLabel: q ? 'Hide these' : 'Hide all',
       pickNone: () => this.mxSetPicks(visibleOn, false), canPickNone: visibleOn.length > 0,
-      openPicker: () => this.setState({ mxPicker: true, mxPickQuery: '' }),
+      openPicker: () => { this.gsMark('shops'); this.setState({ mxPicker: true, mxPickQuery: '' }); },
       showOpenPicker: !!picks && !shops.length && M.shops.length > 0,
+      showFirstItem: canEdit && shops.length > 0 && !items.length && !S.mxAdding,
       subtitle: M.status === 'sample'
         ? 'Sample shops and prices. With Supabase connected, shops are read from Cost.'
         : 'Latest known price per shop, in ' + cur.code + '. Shops come from Cost; new ones are added there.',
@@ -4746,7 +4862,7 @@ class Component extends DCLogic {
       hint: canEdit ? 'Click a shop to type its row. Click ★ to pin an item.' : 'Read-only for viewers. Click ★ to pin an item.',
       emptyNote: !M.shops.length && !orphanNames.length ? 'No shops in Cost yet. Add a shop in Cost and it appears here as a row.'
         : !shops.length ? 'No shops in your matrix yet. Tap Shops to choose from your ' + M.shops.length + ' Cost shop' + (M.shops.length === 1 ? '' : 's') + '.'
-        : !items.length ? 'Your item list is empty. Add the things you buy most with + Item.' : null,
+        : !items.length ? 'Your item list is empty. Your shops came from Cost; add the things you buy most, then type the prices you see.' : null,
       cols, rows,
       hasDue: queue.length > 0,
       dueTitle: queue.length + (queue.length === 1 ? ' price to review' : ' prices to review'),
@@ -5580,13 +5696,33 @@ class Component extends DCLogic {
       dotStyle: this.dot(sd.dot, 8)
     } : null;
     const emptyLive = L.status === 'empty';
-    const dataScreen = ['home', 'product', 'deals', 'calendar'].includes(screen);
+    // The season calendar is a fixed list of yearly sales, so it opens before anything is tracked.
+    const dataScreen = ['home', 'product', 'deals'].includes(screen);
     // An error before a session exists is an auth failure, not a data failure:
     // no form could succeed, so the page says so instead of inviting a try.
     const isAuthDown = L.status === 'error' && !this._session;
     const isSignIn = L.status === 'signin';
     const noBackend = isSignIn && !this._api;
     const isEmptyLive = emptyLive && dataScreen && !isSignIn;
+    // What an empty Home or Deal feed is for, so a new account knows what fills it.
+    const emptyView = screen === 'home' ? {
+      title: 'Your watchlist is empty',
+      body: 'Home shows the online products you track from Rakuten and Yahoo Shopping. Track one and Chatak records its price every day; after about two weeks, Home tells you whether today\u2019s price is really low. Prices you type in the price matrix stay there.',
+      isHome: true
+    } : screen === 'deals' ? {
+      title: 'The deal feed fills from your tracked products',
+      body: 'When a store says something is on sale, this feed checks the claim against the price history Chatak recorded for it. Track a product to start.',
+      isHome: false
+    } : {
+      title: 'Nothing tracked yet',
+      body: 'Paste a product URL and we start recording its price today. The first useful verdict is about two weeks away.',
+      isHome: false
+    };
+    const emptyPreview = [
+      ['Ready to buy', 'At its lowest recorded price'],
+      ['Fake discounts flagged', 'Price raised before a sale'],
+      ['Next real event', 'From the season calendar']
+    ].map(([label, note]) => ({ label, note }));
     // Any status but 'sample' means credentials exist, so the chrome must stop
     // quoting fixture stores, the fixture clock and fixture alert counts — even
     // while signing in, loading or erroring.
@@ -5638,6 +5774,8 @@ class Component extends DCLogic {
     return {
       headerSearch,
       nav, tabs, sheet, openAddSheet: () => this.setState({ sheet: 'add' }), dataStrip, isEmptyLive, isSignIn, isAuthDown, perms, install,
+      emptyView, emptyPreview, goMatrix: () => this.setState({ screen: 'matrix' }),
+      gs: this.getStartedVals(S, L, perms, this._role ? this._role.role !== 'viewer' : true),
       canRemindProduct: L.status==='ready' && this.reminderProductCurrent(reminderTicket,p),
       reminderError: S.reminderError || '',
       remindProduct: ()=>this.openProductReminder(reminderTicket,p),
@@ -5721,7 +5859,8 @@ class Component extends DCLogic {
       inboxUnreadLabel: unreadCount ? unreadCount + ' new' : null,
       markAllRead: unreadCount ? () => this.nfMarkRead(null) : null,
       inboxEmpty: alertLog.length ? null : 'Nothing yet. When a price you are waiting for arrives, it shows up here.',
-      calendarNote: 'Expected drops are estimates from published sale history — not yet from our own record, which runs ' + recordSpanWords + ' for the products below and at zero for anything you add today.',
+      calendarNote: emptyLive ? 'Sales that come back every year. Expected drops are estimates from published sale history; Chatak\u2019s own record for a product starts the day you track it.'
+        : 'Expected drops are estimates from published sale history — not yet from our own record, which runs ' + recordSpanWords + ' for the products below and at zero for anything you add today.',
       dealFilters: ['All stores', 'Rakuten', 'Yahoo Shopping', 'Real discounts only'].map((f) => ({
         label: f, go: () => this.set('dealFilter', f),
         style: 'padding:8px 14px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:700;border:1px solid ' +
